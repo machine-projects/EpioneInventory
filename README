@@ -1,0 +1,52 @@
+# Epione Inventory
+
+## História
+
+O nome "Epione Inventory" é uma referencia a Epione, uma figura da mitologia grega associada à cura e alívio. Epione é conhecida como a deusa da dor e alívio, representando a capacidade de tratar e curar, o que se alinha perfeitamente com o propósito deste sistema de gestão de inventário focado em recursos de saúde.
+
+## Sobre o Sistema de Controle de Inventário
+
+O "Epione Inventory" é um sistema de controle de inventário inicialmente projetado para gerenciar insumos em ambientes de saúde. Sua funcionalidade abrange a gestão eficiente, rastreamento e controle de suprimentos essenciais, otimizando o fluxo de materiais e garantindo que os recursos estejam disponíveis quando necessários.
+
+## Como Iniciar o Projeto com Django v4.2.5, Pipenv e Python v3.11
+
+Para iniciar o projeto "Epione Inventory", siga os passos abaixo:
+
+1. Certifique-se de ter o Python versão 3.11 instalado em seu ambiente de desenvolvimento.
+
+2. Instale o Pipenv, caso não o tenha, utilizando o seguinte comando:
+
+    `pip install pipenv`
+
+
+3. Clone este repositório:
+`git clone https://github.com/seuusuario/epione-inventory.git`
+
+4. Navegue até o diretório do projeto:
+
+    `cd epione-inventory`
+
+5. Crie um ambiente virtual com o Pipenv:
+
+    `pipenv install --python 3.11`
+
+
+6. Ative o ambiente virtual:
+    
+    `pipenv shell`
+
+7. Instale as dependências do projeto a partir do Pipfile:
+
+    `pipenv install`
+
+8. Inicie o servidor Django:
+
+    `python manage.py runserver`
+
+9. Acesse o sistema no seu navegador em [http://localhost:8000](http://localhost:8000).
+
+Lembre-se de ajustar as configurações e personalizar o projeto de acordo com as necessidades específicas.
+
+---
+
+Este projeto é uma poderosa ferramenta para gestão de inventário na área de saúde. 
