@@ -10,10 +10,13 @@ services:
       MYSQL_ROOT_PASSWORD: sadasdsaW1w497640LOGpU51sd5ad1
       MYSQL_USER: admin
       MYSQL_PASSWORD: sadasdsaW1w497640LOGpU51sd5ad1
+    volumes:
+      - ./init:/var/lib/mysq
+    
 
-  epione-inventory:
-    build:
-      context: .
-    container_name: epioneIventory
-    environment:
-      TZ: America/Campo_Grande
+  # epione-inventory:
+  #   build:
+  #     context: .
+  #   container_name: epioneIventory
+  #   environment:
+  #     TZ: America/Campo_Grande

@@ -81,7 +81,7 @@ DATABASES = {
     'default': {
         "ENGINE": "django.db.backends.mysql",
         "NAME": "epioneIvetory",
-        "USER": "admin",
+        "USER": "root",
         "PASSWORD": "sadasdsaW1w497640LOGpU51sd5ad1",
         "HOST": "localhost",
         "PORT": "3306",

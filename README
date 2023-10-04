@@ -39,11 +39,18 @@ Para iniciar o projeto "Epione Inventory", siga os passos abaixo:
 
     `pipenv install`
 
-8. Inicie o servidor Django:
+
+8. Iniciar banco de dev
+    `docker-compose up -d db`
+
+9. executar migrations
+    `python manage.py migrate`
+
+10. Inicie o servidor Django:
 
     `python manage.py runserver`
 
-9. Acesse o sistema no seu navegador em [http://localhost:8000](http://localhost:8000).
+11. Acesse o sistema no seu navegador em [http://localhost:8000](http://localhost:8000).
 
 Lembre-se de ajustar as configurações e personalizar o projeto de acordo com as necessidades específicas.
 
