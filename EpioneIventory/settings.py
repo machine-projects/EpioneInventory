@@ -80,7 +80,7 @@ WSGI_APPLICATION = 'EpioneIventory.wsgi.application'
 DATABASES = {
     'default': {
         "ENGINE": "django.db.backends.mysql",
-        "NAME": "epioneIvetory",
+        "NAME": "epioneInventory",
         "USER": "root",
         "PASSWORD": "sadasdsaW1w497640LOGpU51sd5ad1",
         "HOST": "localhost",
