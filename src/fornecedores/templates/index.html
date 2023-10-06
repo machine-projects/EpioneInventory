@@ -1,0 +1,16 @@
+{% if fornecedores %}
+{% for fornecedor in fornecedores %}
+<br><br>
+{{ fornecedor.nome }}
+<br>
+{{ fornecedor.email }}
+<br>
+{{ fornecedor.telefone }}
+<br>
+{{ fornecedor.endereco }}
+<br>
+{% endfor %}
+{% endif %}
+<br>
+{{ page_obj }}
+
