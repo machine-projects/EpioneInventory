@@ -7,6 +7,7 @@ class Fornecedores(models.Model):
     endereco = models.CharField(max_length=200, null=True)
     telefone = models.CharField(max_length=11, null=True)
     email = models.CharField(max_length=50, null=True)
+    # imagem = models.CharField(max_length=200, null=True)
     class Meta:
         db_table = 'fornecedores'
 
