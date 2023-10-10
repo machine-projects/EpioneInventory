@@ -8,20 +8,28 @@ from django.views.decorators.http import require_http_methods
 from django.contrib import messages
 
 
-@require_http_methods(["GET", "POST", "PUT", "DELETE"])
-def rest(request):
+@require_http_methods(["GET"])
+def rest_get(request):
     handler = FornecedoresHandler()
-    if request.method == 'GET':
-        result = handler.get_paginate(request)
-    if request.method == 'POST':
-        handler = FornecedoresHandler()
-        result = handler.add(request)
-    if request.method == 'PUT':
-        handler = FornecedoresHandler()
-        result = handler.update(request)
-    if request.method == 'DELETE':
-        handler = FornecedoresHandler()
-        result = handler.delete(request)
+    result = handler.get_paginate(request)
+    return result.response()
+
+@require_http_methods(["POST"])
+def rest_add(request):
+    handler = FornecedoresHandler()
+    result = handler.add(request)
+    return result.response()
+
+@require_http_methods(["POST"])
+def rest_update(request):
+    handler = FornecedoresHandler()
+    result = handler.update(request)
+    return result.response()
+
+@require_http_methods(["POST"])
+def rest_delete(request):
+    handler = FornecedoresHandler()
+    result = handler.delete(request)
     return result.response()
 
 def index(request):

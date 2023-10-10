@@ -5,6 +5,8 @@ from . import views
 app_name = "fornecedores"
 urlpatterns = [
     path("", csrf_exempt(views.index), name="index"),
-    path("rest", csrf_exempt(views.rest), name="rest"),
-    # path("add", csrf_exempt(views.add), name="add"),
+    path("add", csrf_exempt(views.rest_add), name="add"),
+    path("update", csrf_exempt(views.rest_update), name="update"),
+    path("delete", csrf_exempt(views.rest_delete), name="delete"),
+
 ]
