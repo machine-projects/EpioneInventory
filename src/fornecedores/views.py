@@ -7,7 +7,7 @@ from django.views.decorators.http import require_http_methods
 
 from django.contrib import messages
 
-
+# API 
 @require_http_methods(["GET"])
 def rest_get(request):
     handler = FornecedoresHandler()
@@ -32,24 +32,43 @@ def rest_delete(request):
     result = handler.delete(request)
     return result.response()
 
-def index(request):
+# RENDER
+
+def get(request):
     handler = FornecedoresHandler()
-    if request.method == 'GET':
-        result = handler.get_paginate(request)
-    if request.method == 'POST':
-        handler = FornecedoresHandler()
-        result = handler.add(request)
-    if request.method == 'PUT':
-        handler = FornecedoresHandler()
-        result = handler.update(request)
-    if request.method == 'DELETE':
-        handler = FornecedoresHandler()
-        result = handler.delete(request)
-    
+    result = handler.get_paginate(request)
     if result.error:
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
     return render(request, 'index.html', {'fornecedor': result.result['data']})
         
-    
+@require_http_methods(["POST"])
+def add(request):
+    handler = FornecedoresHandler()
+    result = handler.add(request)
+    if result.error:
+        messages.add_message(request, messages.ERROR, result.message)
+    else: 
+        messages.add_message(request, messages.SUCCESS, result.message)
+    return render(request, 'index.html', {'fornecedor': result.result['data']})
+
+@require_http_methods(["POST"])
+def update(request):
+    handler = FornecedoresHandler()
+    result = handler.update(request)
+    if result.error:
+        messages.add_message(request, messages.ERROR, result.message)
+    else: 
+        messages.add_message(request, messages.SUCCESS, result.message)
+    return render(request, 'index.html', {'fornecedor': result.result['data']})
+
+@require_http_methods(["POST"])
+def delete(request):
+    handler = FornecedoresHandler()
+    result = handler.delete(request)
+    if result.error:
+        messages.add_message(request, messages.ERROR, result.message)
+    else: 
+        messages.add_message(request, messages.SUCCESS, result.message)
+    return render(request, 'index.html', {'fornecedor': result.result['data']})
