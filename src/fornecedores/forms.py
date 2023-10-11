@@ -6,6 +6,7 @@ class FornecedoresForm(forms.ModelForm):
     email = forms.EmailField(required=False)
     imagem = forms.CharField(max_length=200, required=False)
     telefone = forms.CharField(max_length=11, required=False)
+    imagem = forms.ImageField(required=False)
     class Meta:
         model = Fornecedores
-        fields = ['nome', "endereco", "telefone", "email", ]
+        fields = ['nome', "endereco", "telefone", "email", "imagem"]

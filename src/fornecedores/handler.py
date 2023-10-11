@@ -23,6 +23,7 @@ class FornecedoresHandler():
                 'endereco': fornecedor.endereco,
                 'telefone': fornecedor.telefone,
                 'email': fornecedor.email,
+                'imagem': fornecedor.imagem,
             }
             for fornecedor in page_obj
         ]
