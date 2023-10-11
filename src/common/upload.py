@@ -13,9 +13,13 @@ def custom_upload_to(instance, filename):
 class CustomFileField(FileField):
     def __init__(self, *args, **kwargs):
         kwargs['upload_to'] = kwargs.get('upload_to', custom_upload_to)
+        kwargs['blank'] = True  # O campo pode ser em branco
+        kwargs['null'] = True  # O campo pode ser nulo
         super().__init__(*args, **kwargs)
 
 class CustomImageField(ImageField):
     def __init__(self, *args, **kwargs):
         kwargs['upload_to'] = kwargs.get('upload_to', custom_upload_to)
+        kwargs['blank'] = True  # O campo pode ser em branco
+        kwargs['null'] = True  # O campo pode ser nulo
         super().__init__(*args, **kwargs)

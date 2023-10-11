@@ -1,17 +1,25 @@
 from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
+from common.handler import CommonHandler
 from common.handler_result import HandlerResult
 from fornecedores.forms import FornecedoresForm
 from fornecedores.models import Fornecedores
-
+from django.conf import settings
 
 class FornecedoresHandler():
     def __init__(self):
         pass
 
     def get_paginate(self, request):
-        fornecedor = Fornecedores.objects.all()
+        get_by_id = request.GET.get("id") or False
+        get_by_nome = request.GET.get("nome") or False
+        if get_by_id:
+             fornecedor = Fornecedores.objects.filter(id=get_by_id)
+        elif get_by_nome:
+            fornecedor = Fornecedores.objects.filter(nome__icontains=get_by_nome)
+        else:
+            fornecedor = Fornecedores.objects.all()
         page_number = request.GET.get("page") or 1
         paginator = Paginator(fornecedor, 10)
         page_obj = paginator.get_page(page_number)
@@ -23,16 +31,18 @@ class FornecedoresHandler():
                 'endereco': fornecedor.endereco,
                 'telefone': fornecedor.telefone,
                 'email': fornecedor.email,
-                'imagem': fornecedor.imagem,
+                'imagem': str(fornecedor.imagem.url) if fornecedor.imagem and fornecedor.imagem.url else None
+
             }
             for fornecedor in page_obj
         ]
+ 
         return HandlerResult('Pesquisa realizada com sucesso!',
                              data=fornecedores,
                              pagination=paginator)
 
     def add(self, request):
-        form = FornecedoresForm(request.POST)
+        form = FornecedoresForm(request.POST, request.FILES)
         if form.is_valid():
             # Se o formulário
             novo_fornecedor = form.save()
@@ -68,3 +78,4 @@ class FornecedoresHandler():
             Fornecedores.objects.exclude(data)
             return HandlerResult("Fornecedor excluído com sucesso", data=data)
         return HandlerResult("Fornecedor não encontrado", data=data, status_code=404)
+    
