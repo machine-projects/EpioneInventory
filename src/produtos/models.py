@@ -1,5 +1,7 @@
 from django.db import models
 
+from common.upload import CustomImageField
+
 
 # Create your models here.
 class Produtos(models.Model):
@@ -13,6 +15,7 @@ class Produtos(models.Model):
     valor_compra = models.FloatField(null=False)
     prazo_validade = models.DateField()
     quantidade_disponivel = models.IntegerField(null=False)
+    imagem = CustomImageField(null=True)
 
     class Meta:
         db_table = 'produtos'
