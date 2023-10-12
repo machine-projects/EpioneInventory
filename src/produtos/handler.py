@@ -1,3 +1,4 @@
+import os
 from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -10,6 +11,17 @@ from django.conf import settings
 class ProdutosHandler():
     def __init__(self):
         pass
+    def _produto_dict(self, produto):
+        return {
+                'id': produto.id,
+                "nome": produto.nome,
+                "tipo": produto.tipo,
+                "valor_compra": produto.valor_compra,
+                "prazo_validade": produto.prazo_validade,
+                "quantidade_disponivel": produto.quantidade_disponivel,
+                'imagem': str(produto.imagem.url) if produto.imagem and produto.imagem.url else None
+
+            }
 
     def get_paginate(self, request):
         get_by_id = request.GET.get("id") or False
@@ -25,16 +37,7 @@ class ProdutosHandler():
         page_obj = paginator.get_page(page_number)
         produto_page = paginator.page(page_number)
         produtos = [
-            {
-                'id': produto.id,
-                "nome": produto.nome,
-                "tipo": produto.tipo,
-                "valor_compra": produto.valor_compra,
-                "prazo_validade": produto.prazo_validade,
-                "quantidade_disponivel": produto.quantidade_disponivel,
-                'imagem': str(produto.imagem.url) if produto.imagem and produto.imagem.url else None
-
-            }
+            self._produto_dict(produto)
             for produto in page_obj
         ]
  
@@ -56,17 +59,29 @@ class ProdutosHandler():
                              status_code=400)
 
     def update(self, request):
-        _id = request.POST.get("id")
-        if not _id or not _id.isnumeric():
-
-            return HandlerResult('ID inválido!', error=True,
-                                 status_code=400)
-        _id = int(_id)
-        produto = Produtos.objects.filter(id=_id).exists()
-        if produto:
-            data = Produtos.objects.filter(id=_id).update()
-            return HandlerResult('Produto excluído com sucesso', data=data)
-        return HandlerResult('Produto não encontrado', error=True, status_code=404)
+        try:
+            _id = request.POST.get("id")
+            if not _id or not _id.isnumeric():
+                return HandlerResult('ID inválido!', error=True,
+                                    status_code=400)
+            _id = int(_id)
+            produto = Produtos.objects.get(id=_id)
+            
+            form = ProdutosForm(request.POST, request.FILES, instance=produto)
+            if not form.is_valid():
+                return HandlerResult('Formulario inválido!', error=True, data=form.errors,
+                                    status_code=400)
+            is_image = request.FILES.get('imagem')
+            if (is_image):
+                file = Produtos.objects.get(id=_id).imagem
+                if file:
+                    os.remove(file)
+            data = form.save()
+            data = self._produto_dict(data)
+            return HandlerResult('Produto alterado com sucesso', data=data)
+        except Exception as e:
+            return HandlerResult('Produto não encontrado', error=True, status_code=500, data=dict(e))
+        
 
     def delete(self, request):
         _id = request.POST.get("id")
@@ -74,9 +89,12 @@ class ProdutosHandler():
             return HandlerResult("ID inválido", error=True, status_code=400)
         _id = int(_id)
         data = dict(id=_id)
-        produto = Produtos.objects.filter(data).exists()
+        produto = Produtos.objects.filter(id=_id).exists()
         if produto:
-            Produtos.objects.exclude(data)
+            file = Produtos.objects.get(id=_id).imagem
+            if file:
+                os.remove(file)
+            produto = Produtos.objects.filter(id=_id).delete()
             return HandlerResult("Produto excluído com sucesso", data=data)
         return HandlerResult("Produto não encontrado", data=data, status_code=404)
     
