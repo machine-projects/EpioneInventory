@@ -27,6 +27,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('fornecedores/', include('fornecedores.urls')),
     path('produtos/', include('produtos.urls')),
+    path('setores/', include('setores.urls')),
 ]
 # if settings.DEBUG:
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

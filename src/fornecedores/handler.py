@@ -87,7 +87,7 @@ class FornecedoresHandler():
         fornecedor = Fornecedores.objects.filter(data).exists()
         if fornecedor:
             file = Fornecedores.objects.get(id=_id).imagem
-            if file:
+            if file and os.path.exists(file):
                 os.remove(file)
             Fornecedores.objects.exclude(data)
             return HandlerResult("Fornecedor excluído com sucesso", data=data)
