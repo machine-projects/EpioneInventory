@@ -10,7 +10,8 @@ from usuario.forms import CustomUserCreationForm
 class UsuarioHandler():
     def __init__(self):
         pass
-    def _usuario_dict(self, formdata):        return {
+    def _usuario_dict(self, formdata):  
+        user_dict ={
             'id': formdata.id,
             'username': formdata.username,
             'first_name': formdata.first_name,
@@ -19,9 +20,9 @@ class UsuarioHandler():
             'is_active': formdata.is_active,
             'is_superuser': formdata.is_superuser,
             'permissions': [*formdata.get_group_permissions()],
-          
+            'groups': list(formdata.groups.values_list('name', flat=True))
         }
-
+        return user_dict
 
     def get_paginate(self, request):
         get_by_id = request.GET.get("id") or False
