@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 # Create your models here.
 
 class Setores(models.Model):
-    nome = models.CharField(max_length=50)
+    nome = models.CharField(max_length=50, unique=True, db_index=True)
     descricao = models.CharField(max_length=200)
     class Meta:
         db_table = 'setores'
