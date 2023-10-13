@@ -13,7 +13,7 @@ class Produtos(models.Model):
     nome = models.CharField(max_length=50, null=False, unique=True)
     tipo = models.CharField(max_length=50, choices=TIPO_CHOICES, null=False)
     valor_compra = models.FloatField(null=False)
-    prazo_validade = models.DateField()
+    prazo_validade = models.DateField(null=True)
     quantidade_disponivel = models.IntegerField(null=False)
     imagem = CustomImageField(null=True)
 

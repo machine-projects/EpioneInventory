@@ -1,3 +1,4 @@
+import os
 from django.core.paginator import Paginator
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -55,17 +56,27 @@ class FornecedoresHandler():
                              status_code=400)
 
     def update(self, request):
-        _id = request.POST.get("id")
-        if not _id or not _id.isnumeric():
-
-            return HandlerResult('ID inválido!', error=True,
-                                 status_code=400)
-        _id = int(_id)
-        fornecedor = Fornecedores.objects.filter(id=_id).exists()
-        if fornecedor:
-            data = Fornecedores.objects.filter(id=_id).update()
-            return HandlerResult('Fornecedor excluído com sucesso', data=data)
-        return HandlerResult('Fornecedor não encontrado', error=True, status_code=404)
+        try:
+            _id = request.POST.get("id")
+            if not _id or not _id.isnumeric():
+                return HandlerResult('ID inválido!', error=True,
+                                    status_code=400)
+            _id = int(_id)
+            produto = Fornecedores.objects.get(id=_id)
+            form = FornecedoresForm(request.POST, request.FILES, instance=produto)
+            if not form.is_valid():
+                return HandlerResult('Formulario inválido!', error=True, data=form.errors,
+                                    status_code=400)
+            is_image = request.FILES.get('imagem')
+            if (is_image):
+                file = Fornecedores.objects.get(id=_id).imagem
+                if file:
+                    os.remove(file)
+            data = form.save()
+            data = self._produto_dict(data)
+            return HandlerResult('Produto alterado com sucesso', data=data)
+        except Exception as e:
+            return HandlerResult('Produto não encontrado', error=True, status_code=500, data=dict(e))
 
     def delete(self, request):
         _id = request.POST.get("id")
@@ -75,6 +86,9 @@ class FornecedoresHandler():
         data = dict(id=_id)
         fornecedor = Fornecedores.objects.filter(data).exists()
         if fornecedor:
+            file = Fornecedores.objects.get(id=_id).imagem
+            if file:
+                os.remove(file)
             Fornecedores.objects.exclude(data)
             return HandlerResult("Fornecedor excluído com sucesso", data=data)
         return HandlerResult("Fornecedor não encontrado", data=data, status_code=404)
