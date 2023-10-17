@@ -1,7 +1,18 @@
-{% if messages %}
-<ul class="messages">
-    {% for message in messages %}
-    <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
-    {% endfor %}
-</ul>
-{% endif %}
+{% extends "base.html" %}
+
+{% block template %}
+<div id="fornecedores-app">[[message]]</div>
+<script>
+  const { createApp, ref } = Vue
+
+  createApp({
+    setup() {
+      const message = ref('Hello vue!')
+      return {
+        message
+      }
+    },
+    delimiters: ['[[', ']]']
+  }).mount('#fornecedores-app')
+</script>
+{% endblock %}
