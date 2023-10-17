@@ -92,7 +92,7 @@ class ProdutosHandler():
         produto = Produtos.objects.filter(id=_id).exists()
         if produto:
             file = Produtos.objects.get(id=_id).imagem
-            if file:
+            if file and os.path.exists(file):
                 os.remove(file)
             produto = Produtos.objects.filter(id=_id).delete()
             return HandlerResult("Produto excluído com sucesso", data=data)

@@ -11,7 +11,15 @@ from django.conf import settings
 class FornecedoresHandler():
     def __init__(self):
         pass
-
+    def _fornecedores_dict(self, formdata):
+        return {
+            "id": formdata.id,
+            "nome":  formdata.nome,
+            'endereco': formdata.endereco,
+            'telefone': formdata.telefone,
+            'email': formdata.email,
+            'imagem': formdata.imagem,
+        }
     def get_paginate(self, request):
         get_by_id = request.GET.get("id") or False
         get_by_nome = request.GET.get("nome") or False
@@ -73,7 +81,7 @@ class FornecedoresHandler():
                 if file:
                     os.remove(file)
             data = form.save()
-            data = self._produto_dict(data)
+            data = self._fornecedores_dict(data)
             return HandlerResult('Produto alterado com sucesso', data=data)
         except Exception as e:
             return HandlerResult('Produto não encontrado', error=True, status_code=500, data=dict(e))
@@ -87,7 +95,7 @@ class FornecedoresHandler():
         fornecedor = Fornecedores.objects.filter(data).exists()
         if fornecedor:
             file = Fornecedores.objects.get(id=_id).imagem
-            if file:
+            if file and os.path.exists(file):
                 os.remove(file)
             Fornecedores.objects.exclude(data)
             return HandlerResult("Fornecedor excluído com sucesso", data=data)
