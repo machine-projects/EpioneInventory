@@ -1,18 +1,13 @@
 {% extends "base.html" %}
 
-{% block template %}
-<div id="fornecedores-app">[[message]]</div>
-<script>
-  const { createApp, ref } = Vue
+{%block title%} Fornecedores {%endblock%}
 
-  createApp({
-    setup() {
-      const message = ref('Hello vue!')
-      return {
-        message
-      }
-    },
-    delimiters: ['[[', ']]']
-  }).mount('#fornecedores-app')
+{% block template %}
+<script setup>
+  const component1 = {
+    template: `<div> [[ item ]] <p>[[ prop ]]</p></div>`,
+    props: ['prop'],
+    data: () => ({ item: 'test' }),
+  }
 </script>
 {% endblock %}
