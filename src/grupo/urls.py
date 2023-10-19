@@ -5,7 +5,7 @@ from . import views
 app_name = "grupo"
 urlpatterns = [
 
-    path("", csrf_exempt(views.get), name="index"),
+    path("", csrf_exempt(views.get), name="grupo"),
     path("add", csrf_exempt(views.add), name="add"),
     path("update", csrf_exempt(views.update), name="update"),
     path("delete", csrf_exempt(views.delete), name="delete"),
