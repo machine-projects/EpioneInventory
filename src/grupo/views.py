@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from grupo.forms import GroupForm
 from grupo.handler import GrupoHandler
 from django.views.decorators.http import require_http_methods
 
@@ -15,6 +16,12 @@ def rest_get(request):
 def rest_add(request):
     handler = GrupoHandler()
     result = handler.add(request)
+    return result.response()
+
+@require_http_methods(["POST"])
+def add_user(request):
+    handler = GrupoHandler()
+    result = handler.add_user(request)
     return result.response()
 
 @require_http_methods(["POST"])
@@ -38,7 +45,8 @@ def get(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'index.html', {'produto': result.result['data']})
+    form = GroupForm()
+    return render(request, 'group_form.html', {'grupo': result.result['data'], 'form': form})
         
 @require_http_methods(["POST"])
 def add(request):
@@ -69,3 +77,4 @@ def delete(request):
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
     return render(request, 'index.html', {'produto': result.result['data']})
+

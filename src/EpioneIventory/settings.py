@@ -34,7 +34,11 @@ MY_MODULES = [
     'setores',
     'fornecedores',
     'produtos',
-    'transacoes',]
+    'transacoes',
+    'usuario',
+    'grupo',
+    'common',
+    ]
 
 INSTALLED_APPS = [
     'django.contrib.admin',

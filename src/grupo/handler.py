@@ -2,7 +2,7 @@ import os
 from django.core.paginator import Paginator
 from common.handler_result import HandlerResult
 from django.contrib.auth.models import Group
-from .forms import  GroupForm, GroupChangeForm
+from .forms import  AddUserToGroupForm, GroupForm, GroupChangeForm
 from django.contrib.auth.models import Permission
 
 class GrupoHandler():
@@ -13,7 +13,9 @@ class GrupoHandler():
             'id': formdata.id,
             'name': formdata.name,
             'permissions': [perm.codename for perm in formdata.permissions.all()],
-            'user_count': formdata.user_set.count(),
+            'num_usuarios': formdata.user_set.count(),
+            'usuarios': [user.username for user in formdata.user_set.all()]
+            
         }
         return user_dict
 
@@ -26,6 +28,7 @@ class GrupoHandler():
             grupo = Group.objects.filter(name__icontains=get_by_name)
         else:
             grupo = Group.objects.all()
+        
         page_number = request.GET.get("page") or 1
         paginator = Paginator(grupo, 10)
         page_obj = paginator.get_page(page_number)
@@ -44,7 +47,6 @@ class GrupoHandler():
         if form.is_valid():
             # Se o formulário
             novo_grupo = form.save()
-            form.save_m2m()
             return HandlerResult('Grupo Criado com sucesso!',
                                  self._grupo_dict(novo_grupo),
                                  status_code=201)
@@ -60,14 +62,16 @@ class GrupoHandler():
                              data=['user_id', 'group_id'],
                              error=True,
                              status_code=400)
+            
         form = AddUserToGroupForm(request.POST)
         if form.is_valid():
             if form.is_valid():
                 users = form.cleaned_data['users']
+                group = form.cleaned_data['group']
             for user in users:
                 group.user_set.add(user)
             return HandlerResult('Grupo Criado com sucesso!',
-                                 self._grupo_dict(novo_grupo),
+                                 self._grupo_dict(form),
                                  status_code=201)
         return HandlerResult('Formulario Invalido!',
                              data=dict(form.errors),

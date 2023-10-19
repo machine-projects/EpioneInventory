@@ -15,5 +15,6 @@ urlpatterns = [
     path("api/add", csrf_exempt(views.rest_add), name="add"),
     path("api/update", csrf_exempt(views.rest_update), name="update"),
     path("api/delete", csrf_exempt(views.rest_delete), name="delete"),
+    path("api/add_user", csrf_exempt(views.add_user), name="add_user"),
 
 ]
