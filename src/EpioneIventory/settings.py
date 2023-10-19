@@ -66,7 +66,9 @@ ROOT_URLCONF = 'EpioneIventory.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [
+            BASE_DIR / 'common/templates'
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -89,7 +91,7 @@ WSGI_APPLICATION = 'EpioneIventory.wsgi.application'
 DATABASES = {
     'default': {
         "ENGINE": "django.db.backends.mysql",
-        "NAME": "epioneIvetory",
+        "NAME": "epioneInventory",
         "USER": "root",
         "PASSWORD": "sadasdsaW1w497640LOGpU51sd5ad1",
         "HOST": "localhost",

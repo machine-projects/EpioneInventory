@@ -1,7 +1,13 @@
-{% if messages %}
-<ul class="messages">
-    {% for message in messages %}
-    <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
-    {% endfor %}
-</ul>
-{% endif %}
+{% extends "base.html" %}
+
+{%block title%} Fornecedores {%endblock%}
+
+{% block template %}
+<script setup>
+  const component1 = {
+    template: `<div> [[ item ]] <p>[[ prop ]]</p></div>`,
+    props: ['prop'],
+    data: () => ({ item: 'test' }),
+  }
+</script>
+{% endblock %}
