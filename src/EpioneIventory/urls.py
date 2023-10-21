@@ -30,6 +30,7 @@ urlpatterns = [
     path('setores/', include('setores.urls')),
     path('usuario/', include('usuario.urls')),
     path('grupo/', include('grupo.urls')),
+    path('permissoes/', include('permissoes.urls')),
 ]
 # if settings.DEBUG:
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

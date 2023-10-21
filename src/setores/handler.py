@@ -88,7 +88,7 @@ class SetorUserHandler():
     def get_paginate(self, request):
         get_by_id = request.GET.get("id") or False
         get_by_nome = request.GET.get("nome") or False
-        per_page = request.GET.get("per_page") or 50
+        per_page = int(request.GET.get("per_page", 50) )
         if get_by_id:
              setor = SetorUser.objects.filter(id=get_by_id)
         elif get_by_nome:
@@ -96,7 +96,7 @@ class SetorUserHandler():
         else:
             setor = SetorUser.objects.all()
         page_number = request.GET.get("page") or 1
-        paginator = Paginator(setor, int(per_page))
+        paginator = Paginator(setor, per_page)
         page_obj = paginator.get_page(page_number)
         setor_page = paginator.page(page_number)
         setors = [

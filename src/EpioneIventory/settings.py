@@ -36,8 +36,9 @@ MY_MODULES = [
     'produtos',
     'transacoes',
     'usuario',
-    'grupo',
     'common',
+    'grupo',
+    'permissoes',
     ]
 
 INSTALLED_APPS = [
