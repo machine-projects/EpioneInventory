@@ -68,7 +68,7 @@
           <ul class="nav nav-pills flex-column mb-auto">
             <li class="nav-item" v-for="menu in menus">
               <a
-                href="#"
+                :href="[[menu.url]]"
                 :class="{ 'nav-link': true, 'link-dark': !currentPath.startsWith(menu.url), active: currentPath.startsWith(menu.url) }"
                 aria-current="page"
               >

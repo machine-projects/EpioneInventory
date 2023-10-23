@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
 from fornecedores.handler import FornecedoresHandler
+from fornecedores.forms import FornecedoresForm
 from .models import Fornecedores
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_http_methods
@@ -41,7 +42,8 @@ def get(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'index.html', {'fornecedor': result.result['data']})
+    form = FornecedoresForm()
+    return render(request, 'fornecedores.html', {'fornecedor': result.result['data'], 'form': form})
         
 @require_http_methods(["POST"])
 def add(request):
@@ -51,7 +53,7 @@ def add(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'index.html', {'fornecedor': result.result['data']})
+    return render(request, 'fornecedores.html', {'fornecedor': result.result['data']})
 
 @require_http_methods(["POST"])
 def update(request):
@@ -61,7 +63,8 @@ def update(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'index.html', {'fornecedor': result.result['data']})
+    form = FornecedoresForm()
+    return render(request, 'index.html', {'fornecedor': result.result['data'], 'form': form})
 
 @require_http_methods(["POST"])
 def delete(request):

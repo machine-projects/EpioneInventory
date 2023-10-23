@@ -5,13 +5,14 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Python: Django",
-            "type": "python",
-            "request": "launch",
-            "program": "src/manage.py",
-            "console": "integratedTerminal",
-            "justMyCode": true,
-            "args": ["runserver"]
+          "name": "Python: Django",
+          "type": "python",
+          "request": "launch",
+          "program": "${workspaceFolder}/src/manage.py",
+          "args": ["runserver"],
+          "django": true,
+          "justMyCode": true
         }
-    ]
+      ]
+    
 }

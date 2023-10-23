@@ -41,7 +41,7 @@ def get(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'index.html', {'produto': result.result['data']})
+    return render(request, 'produtos.html', {'produto': result.result['data']})
         
 @require_http_methods(["POST"])
 def add(request):
