@@ -1,13 +1,13 @@
 import os
 from django.core.paginator import Paginator
 from common.handler_result import HandlerResult
-from setores.forms import TransacoesForm
+from transacoes.forms import TransacoesForm
 
 
 class TransacoesHandler():
     def __init__(self):
         pass
-    def _setores_dict(self, formdata):
+    def _transacoes_dict(self, formdata):
         return {
             'id': formdata.id,
             'nome': formdata.nome,
@@ -19,31 +19,31 @@ class TransacoesHandler():
         get_by_id = request.GET.get("id") or False
         get_by_nome = request.GET.get("nome") or False
         if get_by_id:
-             setor = Transacoes.objects.filter(id=get_by_id)
+             transacao = Transacoes.objects.filter(id=get_by_id)
         elif get_by_nome:
-            setor = Transacoes.objects.filter(nome__icontains=get_by_nome)
+            transacao = Transacoes.objects.filter(nome__icontains=get_by_nome)
         else:
-            setor = Transacoes.objects.all()
+            transacao = Transacoes.objects.all()
         page_number = request.GET.get("page") or 1
-        paginator = Paginator(setor, 10)
+        paginator = Paginator(transacao, 10)
         page_obj = paginator.get_page(page_number)
-        setor_page = paginator.page(page_number)
-        setors = [
-            self._setores_dict(setor)
-            for setor in page_obj
+        transacao_page = paginator.page(page_number)
+        transacaos = [
+            self._transacoes_dict(transacao)
+            for transacao in page_obj
         ]
  
         return HandlerResult('Pesquisa realizada com sucesso!',
-                             data=setors,
+                             data=transacaos,
                              pagination=paginator)
 
     def add(self, request):
         form = TransacoesForm(request.POST, request.FILES)
         if form.is_valid():
             # Se o formulário
-            novo_setor = form.save()
+            novo_transacao = form.save()
             return HandlerResult('Produto Criado com sucesso!',
-                                 self._setores_dict(novo_setor),
+                                 self._transacoes_dict(novo_transacao),
                                  status_code=201)
         return HandlerResult('Formulario Invalido!',
                              data=dict(form.errors),
@@ -57,13 +57,13 @@ class TransacoesHandler():
                 return HandlerResult('ID inválido!', error=True,
                                     status_code=400)
             _id = int(_id)
-            setor = Transacoes.objects.get(id=_id)
-            form = TransacoesForm(request.POST, instance=setor)
+            transacao = Transacoes.objects.get(id=_id)
+            form = TransacoesForm(request.POST, instance=transacao)
             if not form.is_valid():
                 return HandlerResult('Formulario inválido!', error=True, data=form.errors,
                                     status_code=400)
             data = form.save()
-            data = self._setores_dict(data)
+            data = self._transacoes_dict(data)
             return HandlerResult('Produto alterado com sucesso', data=data)
         except Exception as e:
             return HandlerResult('Produto não encontrado', error=True, status_code=500, data=str(e))
@@ -74,9 +74,9 @@ class TransacoesHandler():
             return HandlerResult("ID inválido", error=True, status_code=400)
         _id = int(_id)
         data = dict(id=_id)
-        setor = Transacoes.objects.filter(id=_id).exists()
-        if setor:
-            setor = Transacoes.objects.filter(id=_id).delete()
+        transacao = Transacoes.objects.filter(id=_id).exists()
+        if transacao:
+            transacao = Transacoes.objects.filter(id=_id).delete()
             return HandlerResult("Produto excluído com sucesso", data=data)
         return HandlerResult("Produto não encontrado", data=data, status_code=404)
 
@@ -90,31 +90,31 @@ class SetorUserHandler():
         get_by_nome = request.GET.get("nome") or False
         per_page = int(request.GET.get("per_page", 50) )
         if get_by_id:
-             setor = SetorUser.objects.filter(id=get_by_id)
+             transacao = SetorUser.objects.filter(id=get_by_id)
         elif get_by_nome:
-            setor = SetorUser.objects.filter(nome__icontains=get_by_nome)
+            transacao = SetorUser.objects.filter(nome__icontains=get_by_nome)
         else:
-            setor = SetorUser.objects.all()
+            transacao = SetorUser.objects.all()
         page_number = request.GET.get("page") or 1
-        paginator = Paginator(setor, per_page)
+        paginator = Paginator(transacao, per_page)
         page_obj = paginator.get_page(page_number)
-        setor_page = paginator.page(page_number)
-        setors = [
-            self._setor_dict(setor)
-            for setor in page_obj
+        transacao_page = paginator.page(page_number)
+        transacaos = [
+            self._transacao_dict(transacao)
+            for transacao in page_obj
         ]
  
         return HandlerResult('Pesquisa realizada com sucesso!',
-                             data=setors,
+                             data=transacaos,
                              pagination=paginator)
 
     # def add(self, request):
     #     form = TransacoesForm(request.POST, request.FILES)
     #     if form.is_valid():
     #         # Se o formulário
-    #         novo_setor = form.save()
+    #         novo_transacao = form.save()
     #         return HandlerResult('Produto Criado com sucesso!',
-    #                              {'id': novo_setor.id},
+    #                              {'id': novo_transacao.id},
     #                              status_code=201)
     #     return HandlerResult('Formulario Invalido!',
     #                          data=dict(form.errors),
@@ -128,8 +128,8 @@ class SetorUserHandler():
     #         return HandlerResult("ID inválido", error=True, status_code=400)
     #     _id = int(_id)
     #     data = dict(id=_id)
-    #     setor = Transacoes.objects.filter(id=_id).exists()
-    #     if setor:
-    #         setor = Transacoes.objects.filter(id=_id).delete()
+    #     transacao = Transacoes.objects.filter(id=_id).exists()
+    #     if transacao:
+    #         transacao = Transacoes.objects.filter(id=_id).delete()
     #         return HandlerResult("Produto excluído com sucesso", data=data)
     #     return HandlerResult("Produto não encontrado", data=data, status_code=404)

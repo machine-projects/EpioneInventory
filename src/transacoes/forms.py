@@ -1,17 +1,24 @@
 from django import forms
-from .models import Transacoes
+from .models import Transacoes, TipoTransacao, TipoEntrada, TipoSaida, TipoRealocacao, Status
 
 class TransacoesForm(forms.ModelForm):
-    nome = forms.CharField(max_length=50, required=True)
-    produto_id = forms.ForeignKey(Produtos, on_delete=forms.CASCADE)
-    fornecedor_id = forms.ForeignKey(Fornecedores, on_delete=forms.CASCADE)
-    quantidade = forms.IntegerField()
-    valor = forms.FloatField()
-    tipo_transacao = forms.IntegerField(choices=TIPO_TRASACAO_CHOICES)
-    tipo_entrada = forms.IntegerField(choices=TIPO_ENTRADA_CHOICES, required=False)
-    tipo_saida = forms.IntegerField(choices=TIPO_SAIDA_CHOICES, required=False)
-    tipo_realocacao = forms.IntegerField(choices=TIPO_REALOCACAO_CHOICES, required=False)
-    status = forms.IntegerField(choices=STATUS_CHOICES)
     class Meta:
         model = Transacoes
-        fields = [ "nome", "descricao"]
+        fields = '__all__'  
+
+    def __init__(self, *args, **kwargs):
+        super(TransacoesForm, self).__init__(*args, **kwargs)
+        
+        # Defina os campos ForeignKey como Select
+        self.fields['produto_id'].widget = forms.Select()
+        self.fields['fornecedor_id'].widget = forms.Select()
+        self.fields['tipo_transacao'].widget = forms.Select()
+        self.fields['tipo_entrada'].widget = forms.Select()
+        self.fields['tipo_saida'].widget = forms.Select()
+        self.fields['tipo_realocacao'].widget = forms.Select()
+        self.fields['status'].widget = forms.Select()
+
+        # Defina os campos ForeignKey como não obrigatórios
+        self.fields['tipo_entrada'].required = False
+        self.fields['tipo_saida'].required = False
+        self.fields['tipo_realocacao'].required = False
