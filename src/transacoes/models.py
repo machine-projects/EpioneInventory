@@ -5,29 +5,30 @@ from produtos.models import Produtos
 
 from django.db import models
 
-class TransacaoTipo(models.Model):
+class TipoTransacao(models.Model):
     nome = models.CharField(max_length=50, unique=True)
 
-class TransacaoTipoEntrada(models.Model):
+class TipoEntrada(models.Model):
     nome = models.CharField(max_length=50, unique=True)
 
-class TransacaoTipoSaida(models.Model):
+class TipoSaida(models.Model):
     nome = models.CharField(max_length=50, unique=True)
 
-class TransacaoTipoRealocacao(models.Model):
+class TipoRealocacao(models.Model):
     nome = models.CharField(max_length=50, unique=True)
 
-class TransacaoStatus(models.Model):
+class Status(models.Model):
     nome = models.CharField(max_length=50, unique=True)
-
 
 class Transacoes(models.Model):
     produto_id = models.ForeignKey(Produtos, on_delete=models.CASCADE)
     fornecedor_id = models.ForeignKey(Fornecedores, on_delete=models.CASCADE)
     quantidade = models.IntegerField()
     valor = models.FloatField()
-    tipo_transacao = models.ForeignKey(TransacaoTipo, on_delete=models.CASCADE)
-    tipo_entrada = models.ForeignKey(TransacaoTipoEntrada, on_delete=models.CASCADE, null=True, blank=True)
-    tipo_saida = models.ForeignKey(TransacaoTipoSaida, on_delete=models.CASCADE, null=True, blank=True)
-    tipo_realocacao = models.ForeignKey(TransacaoTipoRealocacao, on_delete=models.CASCADE, null=True, blank=True)
-    status = models.ForeignKey(TransacaoStatus, on_delete=models.CASCADE)
+    tipo_transacao = models.ForeignKey(TipoTransacao, on_delete=models.CASCADE)
+    tipo_entrada = models.ForeignKey(TipoEntrada, on_delete=models.CASCADE, null=True, blank=True)
+    tipo_saida = models.ForeignKey(TipoSaida, on_delete=models.CASCADE, null=True, blank=True)
+    tipo_realocacao = models.ForeignKey(TipoRealocacao, on_delete=models.CASCADE, null=True, blank=True)
+    status = models.ForeignKey(Status, on_delete=models.CASCADE)
+    class Meta:
+        db_table = 'transacoes'
