@@ -2,7 +2,8 @@ import os
 from django.core.paginator import Paginator
 from common.handler_result import HandlerResult
 from transacoes.forms import TransacoesForm
-
+from transacoes.models import Transacoes
+from django.db.models import Q
 
 class TransacoesHandler():
     def __init__(self):
@@ -10,32 +11,47 @@ class TransacoesHandler():
     def _transacoes_dict(self, formdata):
         return {
             'id': formdata.id,
-            'nome': formdata.nome,
-            'descricao': formdata.descricao,
+            'produto_id': formdata.produto_id,
+            'fornecedor_id': formdata.fornecedor_id,
+            'quantidade': formdata.quantidade,
+            'valor': formdata.valor,
+            'tipo_transacao': formdata.tipo_transacao,
+            'tipo_entrada': formdata.tipo_entrada,
+            'tipo_saida': formdata.tipo_saida,
+            'tipo_realocacao': formdata.tipo_realocacao,
+            'status': formdata.status,
         }
 
 
     def get_paginate(self, request):
-        get_by_id = request.GET.get("id") or False
-        get_by_nome = request.GET.get("nome") or False
-        if get_by_id:
-             transacao = Transacoes.objects.filter(id=get_by_id)
-        elif get_by_nome:
-            transacao = Transacoes.objects.filter(nome__icontains=get_by_nome)
-        else:
-            transacao = Transacoes.objects.all()
-        page_number = request.GET.get("page") or 1
+        query = Q()
+        parameter_mapping = {
+            'id': 'id',
+            'produto_id': 'produto_id',
+            'fornecedor_id': 'fornecedor_id',
+            'quantidade': 'quantidade',
+            'valor': 'valor',
+            'tipo_transacao': 'tipo_transacao',
+            'tipo_entrada': 'tipo_entrada',
+            'tipo_saida': 'tipo_saida',
+            'tipo_realocacao': 'tipo_realocacao',
+            'status': 'status',
+        }
+        for parameter, field in parameter_mapping.items():
+            value = request.GET.get(parameter)
+            if value is not None:
+                query &= Q(**{field: value})
+        transacao = Transacoes.objects.filter(query)
+        page_number = request.GET.get("page", 1)
         paginator = Paginator(transacao, 10)
         page_obj = paginator.get_page(page_number)
-        transacao_page = paginator.page(page_number)
         transacaos = [
             self._transacoes_dict(transacao)
             for transacao in page_obj
         ]
- 
         return HandlerResult('Pesquisa realizada com sucesso!',
-                             data=transacaos,
-                             pagination=paginator)
+                            data=transacaos,
+                         pagination=paginator)
 
     def add(self, request):
         form = TransacoesForm(request.POST, request.FILES)

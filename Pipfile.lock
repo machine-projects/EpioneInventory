@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "4f3ef655192af8e2dbea3fd70f4a094a5dc0fdb8db9552294c8d1c48ac2f9dca"
+            "sha256": "a6e9cd42eaf9adf47e5020152ef417439c97e007011cda48059b66018b6c5a6b"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -31,6 +31,13 @@
             ],
             "index": "pypi",
             "version": "==4.2.5"
+        },
+        "django-multiupload2": {
+            "hashes": [
+                "sha256:d14a9859ab671b8815f5e759b5d14681b990530bc96c7dc50be2e0cee87ed6e4"
+            ],
+            "index": "pypi",
+            "version": "==0.5.3"
         },
         "mysqlclient": {
             "hashes": [
@@ -112,14 +119,6 @@
             ],
             "markers": "python_version >= '3.5'",
             "version": "==0.4.4"
-        },
-        "typing-extensions": {
-            "hashes": [
-                "sha256:8f92fc8806f9a6b641eaa5318da32b44d401efaac0f6678c9bc448ba3605faa0",
-                "sha256:df8e4339e9cb77357558cbdbceca33c303714cf861d1eef15e1070055ae8b7ef"
-            ],
-            "markers": "python_version < '3.11'",
-            "version": "==4.8.0"
         },
         "tzdata": {
             "hashes": [

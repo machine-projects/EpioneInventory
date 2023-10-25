@@ -39,6 +39,7 @@ MY_MODULES = [
     'common',
     'grupo',
     'permissoes',
+    'anexo',
     ]
 
 INSTALLED_APPS = [
