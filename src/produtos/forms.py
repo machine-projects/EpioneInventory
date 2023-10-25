@@ -4,11 +4,11 @@ from common.upload import CustomImageField
 from .models import Produtos
 
 class ProdutosForm(forms.ModelForm):
-    nome = forms.CharField(max_length=50, required=True)
-    tipo = forms.CharField(max_length=50, required=True)
-    valor_compra = forms.FloatField(required=True)
-    prazo_validade = forms.DateField(required=False)
-    quantidade_disponivel = forms.IntegerField(required=True)
+    nome = forms.CharField(max_length=50, required=True, label='Nome')
+    tipo = forms.CharField(max_length=50, required=True, label='Tipo')
+    valor_compra = forms.FloatField(required=True, label='Valor da compra')
+    prazo_validade = forms.DateField(required=False, label='Prazo de validade')
+    quantidade_disponivel = forms.IntegerField(required=True, label='Quantidade')
     imagem = CustomImageField()
     class Meta:
         model = Produtos
