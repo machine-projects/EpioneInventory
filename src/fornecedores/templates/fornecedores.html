@@ -9,29 +9,51 @@
         <span class="navbar-brand mb-0 h1">Fornecedores</span>
       </div>
     </nav>
-    {% if messages %}
-    <ul class="messages">
-        {% for message in messages %}
-        <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
-            {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}Important: {% endif %}
-            {{ message }}
-        </li>
-        {% endfor %}
-    </ul>
-    {% endif %}
 
-    {% if fornecedor %}
-    {%for item in fornecedor%}
-      {{item}}
-    {%endfor%}
-    {%endif%}
-
-
-    <form action="add" method="post">
+    <div class="container-fluid p-5">
+    <div class="row">
+      <div class="d-flex justify-content-end pb-3"><button type="button" class="btn btn-primary">Novo Fornecedor</button></div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <table class="table">
+          <thead class="table-light">
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">ID</th>
+              <th scope="col">Nome</th>
+              <th scope="col">Endereço</th>
+              <th scope="col">Telefone</th>
+              <th scope="col">Email</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if fornecedor.result.data %}
+            {% for item in fornecedor.result.data %}
+              <tr>
+                <th></th>
+                <th scope="row">{{item.id}}</th>
+                <td>{{item.nome}}</td>
+                <td>{{item.endereco}}</td>
+                <td>{{item.telefone}}</td>
+                <td>{{item.email}}</td>
+              </tr>
+            {%endfor%}
+            {%endif%}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="d-flex justify-content-end">
+      {% include 'pagination.html' with pagination_items=fornecedor.result.pagination %}
+    </div>
+    </div>
+    
+    <!-- <form action="add" method="post">
    
       {{ form.as_p }}
       <button type="submit">Enviar</button>
-  </form>
+    </form> -->
   
 </template>
 

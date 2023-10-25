@@ -1,149 +1,119 @@
 {% load static %}
-
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="" />
-    <meta
-      name="author"
-      content="Mark Otto, Jacob Thornton, and Bootstrap contributors"
-    />
-    <meta name="generator" content="Hugo 0.84.0" />
-    <title>{%block title%}{%endblock%}</title>
 
-    <!-- fontawesome -->
-    <link
-      href="{% static 'css/fontawesome/css/fontawesome.css' %}"
-      rel="stylesheet"
-    />
-    <link
-      href="{% static 'css/fontawesome/css/brands.css' %}"
-      rel="stylesheet"
-    />
-    <link
-      href="{% static 'css/fontawesome/css/solid.css' %}"
-      rel="stylesheet"
-    />
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="" />
+  <meta name="author" content="Mark Otto, Jacob Thornton, and Bootstrap contributors" />
+  <meta name="generator" content="Hugo 0.84.0" />
+  <title>{%block title%}{%endblock%}</title>
 
-    <!-- Bootstrap core CSS -->
-    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" />
-    <link rel="stylesheet" href="{% static 'css/sidebars.css' %}" />
+  <!-- fontawesome -->
+  <link href="{% static 'css/fontawesome/css/fontawesome.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/fontawesome/css/brands.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/fontawesome/css/solid.css' %}" rel="stylesheet" />
 
-    <style>
-      .bd-placeholder-img {
-        font-size: 1.125rem;
-        text-anchor: middle;
-        -webkit-user-select: none;
-        -moz-user-select: none;
-        user-select: none;
+  <!-- Bootstrap core CSS -->
+  <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/sidebars.css' %}" />
+
+  <style>
+    .bd-placeholder-img {
+      font-size: 1.125rem;
+      text-anchor: middle;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+    }
+
+    @media (min-width: 768px) {
+      .bd-placeholder-img-lg {
+        font-size: 3.5rem;
       }
+    }
+  </style>
 
-      @media (min-width: 768px) {
-        .bd-placeholder-img-lg {
-          font-size: 3.5rem;
-        }
-      }
-    </style>
+  <!-- Custom styles for this template -->
+  <link href="sidebars.css" rel="stylesheet" />
+</head>
 
-    <!-- Custom styles for this template -->
-    <link href="sidebars.css" rel="stylesheet" />
-  </head>
-  <body>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-    <div id="vue-app">
-      <main>
-        <div
-          class="d-flex flex-column flex-shrink-0 p-3 bg-light"
-          style="width: 280px"
-        >
-          <a
-            href="/"
-            class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-dark text-decoration-none"
-          >
-            <!-- <img src="{% static 'epione-logo.jpg' %}" width="50px"> -->
-            <span class="fs-4">Epione Inventory</span>
-          </a>
-          <hr />
-          <ul class="nav nav-pills flex-column mb-auto">
-            <li class="nav-item" v-for="menu in menus">
-              <a
-                :href="[[menu.url]]"
-                :class="{ 'nav-link': true, 'link-dark': !currentPath.startsWith(menu.url), active: currentPath.startsWith(menu.url) }"
-                aria-current="page"
-              >
-                <i :class="[[menu.icon]]"></i>
-                [[menu.name]]
-              </a>
-            </li>
-          </ul>
-          <hr />
-          <div class="dropdown">
-            <a
-              href="#"
-              class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle"
-              id="dropdownUser2"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            >
-              <img
-                src="https://github.com/mdo.png"
-                alt=""
-                width="32"
-                height="32"
-                class="rounded-circle me-2"
-              />
-              <strong>Guilherme Saravy</strong>
+<body>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <div id="vue-app">
+    <main>
+      <div class="d-flex flex-column flex-shrink-0 p-3 bg-light" style="width: 280px">
+        <a href="/" class="d-flex align-items-center mb-3 mb-md-0 me-md-auto link-dark text-decoration-none">
+          <!-- <img src="{% static 'epione-logo.jpg' %}" width="50px"> -->
+          <span class="fs-4">Epione Inventory</span>
+        </a>
+        <hr />
+        <ul class="nav nav-pills flex-column mb-auto">
+          <li class="nav-item" v-for="menu in menus">
+            <a :href="[[menu.url]]"
+              :class="{ 'nav-link': true, 'link-dark': !currentPath.startsWith(menu.url), active: currentPath.startsWith(menu.url) }"
+              aria-current="page">
+              <i :class="[[menu.icon]]"></i>
+              [[menu.name]]
             </a>
-            <ul
-              class="dropdown-menu text-small shadow"
-              aria-labelledby="dropdownUser2"
-            >
-              <li><a class="dropdown-item" href="#">Configurações</a></li>
-              <li><a class="dropdown-item" href="#">Perfil</a></li>
-              <li><hr class="dropdown-divider" /></li>
-              <li><a class="dropdown-item" href="#">Sign out</a></li>
-            </ul>
-          </div>
+          </li>
+        </ul>
+        <hr />
+        <div class="dropdown">
+          <a href="#" class="d-flex align-items-center link-dark text-decoration-none dropdown-toggle"
+            id="dropdownUser2" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="https://github.com/mdo.png" alt="" width="32" height="32" class="rounded-circle me-2" />
+            <strong>Guilherme Saravy</strong>
+          </a>
+          <ul class="dropdown-menu text-small shadow" aria-labelledby="dropdownUser2">
+            <li><a class="dropdown-item" href="#">Configurações</a></li>
+            <li><a class="dropdown-item" href="#">Perfil</a></li>
+            <li>
+              <hr class="dropdown-divider" />
+            </li>
+            <li><a class="dropdown-item" href="#">Sign out</a></li>
+          </ul>
         </div>
-        <div class="b-example-divider"></div>
-        <div class="w-100">
-          <content-page />
-        </div>
-      </main>
-    </div>
-    {% block template %} {% endblock %}
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{% static 'js/sidebars.js' %}"></script>
-    <script>
-      const { createApp, ref } = Vue;
-      createApp({
-        setup() {
-          const menus = ref([
-            { name: "Home", url: "/home", icon: "fa-solid fa-house" },
-            {
-              name: "Transações",
-              url: "/transacoes",
-              icon: "fa-solid fa-square-poll-horizontal",
-            },
-            {
-              name: "Fornecedores",
-              url: "/fornecedores",
-              icon: "fa-solid fa-truck-fast",
-            },
-            { name: "Produtos", url: "/produtos", icon: "fa-solid fa-dolly" },
-            { name: "Setores", url: "/setores", icon: "fa-solid fa-id-card" },
-          ]);
-          const currentPath = ref("{{ request.path }}");
-          return {
-            menus,
-            currentPath,
-          };
-        },
-        delimiters: ["[[", "]]"],
-      })
-        .component("content-page", contentPage)
-        .mount("#vue-app");
-    </script>
-  </body>
+      </div>
+      <div class="b-example-divider"></div>
+      <div class="w-100">
+        <content-page />
+      </div>
+    </main>
+  </div>
+  {% block template %} {% endblock %}
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'js/sidebars.js' %}"></script>
+  <script>
+    const { createApp, ref } = Vue;
+    createApp({
+      setup() {
+        const menus = ref([
+          { name: "Home", url: "/home", icon: "fa-solid fa-house" },
+          {
+            name: "Transações",
+            url: "/transacoes",
+            icon: "fa-solid fa-square-poll-horizontal",
+          },
+          {
+            name: "Fornecedores",
+            url: "/fornecedores",
+            icon: "fa-solid fa-truck-fast",
+          },
+          { name: "Produtos", url: "/produtos", icon: "fa-solid fa-dolly" },
+          { name: "Setores", url: "/setores", icon: "fa-solid fa-id-card" },
+        ]);
+        const currentPath = ref("{{ request.path }}");
+        return {
+          menus,
+          currentPath,
+        };
+      },
+      delimiters: ["[[", "]]"],
+    })
+      .component("content-page", contentPage)
+      .mount("#vue-app");
+  </script>
+</body>
+
 </html>

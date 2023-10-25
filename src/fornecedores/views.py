@@ -43,7 +43,7 @@ def get(request):
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
     form = FornecedoresForm()
-    return render(request, 'fornecedores.html', {'fornecedor': result.result['data'], 'form': form})
+    return render(request, 'fornecedores.html', {'fornecedor': result, 'form': form})
         
 @require_http_methods(["POST"])
 def add(request):
