@@ -14,6 +14,7 @@
     </div>
     <div class="row">
       <div class="col">
+        {% if fornecedor.result.data %}
         <table class="table">
           <thead class="table-light">
             <tr>
@@ -26,7 +27,6 @@
             </tr>
           </thead>
           <tbody>
-            {% if fornecedor.result.data %}
             {% for item in fornecedor.result.data %}
               <tr>
                 <th></th>
@@ -37,9 +37,16 @@
                 <td>{{item.email}}</td>
               </tr>
             {%endfor%}
-            {%endif%}
           </tbody>
         </table>
+        {%else%}
+        <div class="alert alert-primary d-flex align-items-center p-2" role="alert">
+          <i class="fa-solid fa-triangle-exclamation mx-2"></i>
+            <div>
+              Nenhum fornecedor cadastrado
+            </div>
+        </div>
+        {%endif%}
       </div>
     </div>
     <div class="d-flex justify-content-end">

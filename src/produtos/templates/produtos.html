@@ -1,14 +1,10 @@
 {% extends "base.html" %}
 
-{%block title%} Fornecedores {%endblock%}
+{%block title%} Produtos {%endblock%}
 
 {% block template %}
 <template id="contentpage">
-    <nav class="navbar bg-body-tertiary">
-      <div class="container-fluid p-2">
-        <span class="navbar-brand mb-0 h1">Produtos</span>
-      </div>
-    </nav>
+    {% include 'base_nav.html' with name='Produtos' %}
     <div class="container-fluid p-5">
       <div class="row">
         <div class="d-flex justify-content-end pb-3">
@@ -17,6 +13,7 @@
       </div>
       <div class="row">
         <div class="col">
+          {% if produto.result.data %}
           <table class="table">
             <thead class="table-light">
               <tr>
@@ -29,7 +26,6 @@
               </tr>
             </thead>
             <tbody>
-              {% if produto.result.data %}
               {% for item in produto.result.data %}
                 <tr>
                   <th></th>
@@ -40,9 +36,16 @@
                   <td>{{item.email}}</td>
                 </tr>
               {%endfor%}
-              {%endif%}
             </tbody>
           </table>
+          {%else%}
+          <div class="alert alert-primary d-flex align-items-center p-2" role="alert">
+            <i class="fa-solid fa-triangle-exclamation mx-2"></i>
+            <div>
+              Nenhum produto cadastrado
+            </div>
+          </div>
+          {%endif%}
         </div>
       </div>
       <div class="d-flex justify-content-end">
