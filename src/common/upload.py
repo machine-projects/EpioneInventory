@@ -11,7 +11,6 @@ def custom_upload_to(instance, filename):
     return path
 
 
-
 class CustomFileField(FileField):
     def __init__(self, *args, **kwargs):
         kwargs['upload_to'] = kwargs.get('upload_to', custom_upload_to)

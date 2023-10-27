@@ -4,7 +4,6 @@ from .models import Anexo
 class MultipleFileInput(forms.ClearableFileInput):
     allow_multiple_selected = True
 
-
 class MultipleFileField(forms.FileField):
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("widget", MultipleFileInput())
@@ -18,28 +17,26 @@ class MultipleFileField(forms.FileField):
             result = single_file_clean(data, initial)
         return result
 
-
-class anexoForm(forms.Form):
+class AnexoForm(forms.Form):
     arquivo = MultipleFileField(required=False)
-    instacia = forms.CharField(max_length=50, required=False)
-    id_operacao = forms.IntegerField(required=False)
+    def __init__(self, instancia, id_operacao, *args, **kwargs):
+        super(AnexoForm, self).__init__(*args, **kwargs)
+        self.instancia = instancia
+        self.id_operacao = id_operacao
     class Meta:
         model = Anexo
-        fields = ['id_operacao', "instacia", "arquivo"]
-    def clean(self):
+        fields = ["arquivo"]
+    
+    def clean(self, **kwargs):
         cleaned_data = super().clean()
-
-        # Verifica se pelo menos um arquivo foi fornecido
         arquivo = cleaned_data.get('arquivo')
         if arquivo:
-            # Se pelo menos um arquivo foi fornecido, então os outros campos são requeridos
-            instacia = cleaned_data.get('instacia')
-            id_operacao = cleaned_data.get('id_operacao')
-
-            if not instacia:
-                self.add_error('instacia', 'Este campo é obrigatório quando um arquivo é fornecido.')
-
-            if not id_operacao:
+            if not self.instancia:
+                self.add_error('instancia', 'Este campo é obrigatório quando um arquivo é fornecido.')
+            if not self.id_operacao:
                 self.add_error('id_operacao', 'Este campo é obrigatório quando um arquivo é fornecido.')
-
         return cleaned_data
+    def save(self):   
+        arquivo = self.cleaned_data['arquivo']
+        anexo = Anexo(arquivo=arquivo, instacia=self.instacia, id_operacao=self.id_operacao)
+        anexo.save()

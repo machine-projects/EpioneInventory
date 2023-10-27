@@ -4,6 +4,7 @@ from common.handler_result import HandlerResult
 from transacoes.forms import TransacoesForm
 from transacoes.models import Transacoes
 from django.db.models import Q
+from anexo.forms import AnexoForm
 
 class TransacoesHandler():
     def __init__(self):
@@ -55,9 +56,14 @@ class TransacoesHandler():
 
     def add(self, request):
         form = TransacoesForm(request.POST, request.FILES)
+        
+        form_anexo.is_valid()
         if form.is_valid():
             # Se o formulário
             novo_transacao = form.save()
+            form_anexo = AnexoForm(request.POST, request.FILES, instancia=request.resolver_match.app_name, id_operacao=1)
+            form_anexo.is_valid()
+            form_anexo
             return HandlerResult('Produto Criado com sucesso!',
                                  self._transacoes_dict(novo_transacao),
                                  status_code=201)
