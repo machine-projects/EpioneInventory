@@ -20,6 +20,7 @@ class FornecedoresHandler():
             'email': formdata.email,
             'imagem': formdata.imagem,
         }
+    x =  'telefone'
     def get_paginate(self, request):
         get_by_id = request.GET.get("id") or False
         get_by_nome = request.GET.get("nome") or False

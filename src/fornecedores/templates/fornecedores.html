@@ -4,11 +4,7 @@
 
 {% block template %}
 <template id="contentpage">
-    <nav class="navbar bg-body-tertiary">
-      <div class="container-fluid p-2">
-        <span class="navbar-brand mb-0 h1">Fornecedores</span>
-      </div>
-    </nav>
+    {% include 'base_nav.html' with name='Fornecedores' %}
 
     <div class="container-fluid p-5">
     <div class="row">
