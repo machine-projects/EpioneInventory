@@ -12,8 +12,9 @@ class InventarioInsumo(models.Model):
     
     data_criacao = models.DateTimeField(auto_now_add=True)
     data_alteracao = models.DateTimeField(auto_now=True) 
-    usuario_criacao = models.ForeignKey(User, on_delete=models.SET_NULL, null=False, blank=False)
-    usuario_alteracao = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    usuario_criacao = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='insumo_criado')
+    usuario_alteracao = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='insumo_alterado')
+
     class Meta:
         db_table = 'inventario_insumo'
 
@@ -26,8 +27,9 @@ class InventarioAtivo(models.Model):
     
     data_criacao = models.DateTimeField(auto_now_add=True)
     data_alteracao = models.DateTimeField(auto_now=True) 
-    usuario_criacao = models.ForeignKey(User, on_delete=models.SET_NULL, null=False, blank=False)
-    usuario_alteracao = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    usuario_criacao = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=False, related_name='ativo_criado')
+    usuario_alteracao = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='ativo_alterado')
+
+
     class Meta:
         db_table = 'inventario_ativo'
-
