@@ -4,6 +4,7 @@ from common.upload import CustomImageField
 from .models import Produtos
 
 class ProdutosForm(forms.ModelForm):
+
     nome = forms.CharField(max_length=50, required=True, label='Nome')
     tipo = forms.CharField(max_length=50, required=True, label='Tipo')
     valor_compra = forms.FloatField(required=True, label='Valor da compra')
@@ -12,4 +13,4 @@ class ProdutosForm(forms.ModelForm):
     imagem = CustomImageField()
     class Meta:
         model = Produtos
-        fields = [ "nome", "tipo", "valor_compra", "prazo_validade", "quantidade_disponivel", "imagem"]
+        fields = [ "nome", "tipo", "imagem"]

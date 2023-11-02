@@ -10,6 +10,7 @@ def custom_upload_to(instance, filename):
     path = f'{module_name}/{timezone.now().strftime("%Y/%m")}/{unique_filename}'
     return path
 
+
 class CustomFileField(FileField):
     def __init__(self, *args, **kwargs):
         kwargs['upload_to'] = kwargs.get('upload_to', custom_upload_to)
