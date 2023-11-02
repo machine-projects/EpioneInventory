@@ -4,6 +4,7 @@ from produtos.handler import ProdutosHandler
 from .models import Produtos
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_http_methods
+from produtos.forms import ProdutosForm
 
 from django.contrib import messages
 
@@ -41,9 +42,9 @@ def get(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'produtos.html', {'produto': result.result['data']})
+    return render(request, 'produtos.html', {'produto': result})
         
-@require_http_methods(["POST"])
+@require_http_methods(["POST", "GET"])
 def add(request):
     handler = ProdutosHandler()
     result = handler.add(request)
@@ -51,7 +52,8 @@ def add(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'index.html', {'produto': result.result['data']})
+    form = ProdutosForm()
+    return render(request, 'produtos.form.html', {'produto': result, 'form': form})
 
 @require_http_methods(["POST"])
 def update(request):

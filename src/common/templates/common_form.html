@@ -1,0 +1,13 @@
+<form action="{{url}}" method="post">
+    <div class="row">
+        {% for formName, formItem in form.fields.items %}
+        <div class="col-6 p-2">
+            <input required="{{formItem.required}}" type="{{formItem.widget.input_type}}" class="form-control"
+                placeholder="{{formItem.label}}{%if formItem.required%}*{%endif%}" aria-label="{{formItem.label}}">
+        </div>
+        {% endfor %}
+        <div class="col-12 p-2">
+            <button type="submit" class="btn btn-outline-primary">Salvar</button>
+        </div>
+    </div>
+</form>

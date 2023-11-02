@@ -20,6 +20,7 @@ class FornecedoresHandler():
             'email': formdata.email,
             'imagem': formdata.imagem,
         }
+    x =  'telefone'
     def get_paginate(self, request):
         get_by_id = request.GET.get("id") or False
         get_by_nome = request.GET.get("nome") or False
@@ -30,7 +31,7 @@ class FornecedoresHandler():
         else:
             fornecedor = Fornecedores.objects.all()
         page_number = request.GET.get("page") or 1
-        paginator = Paginator(fornecedor, 10)
+        paginator = Paginator(fornecedor, 1)
         page_obj = paginator.get_page(page_number)
         fornecedor_page = paginator.page(page_number)
         fornecedores = [

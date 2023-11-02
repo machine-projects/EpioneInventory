@@ -42,10 +42,9 @@ def get(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    form = FornecedoresForm()
-    return render(request, 'fornecedores.html', {'fornecedor': result.result['data'], 'form': form})
+    return render(request, 'fornecedores.html', {'fornecedor': result})
         
-@require_http_methods(["POST"])
+@require_http_methods(["POST", "GET"])
 def add(request):
     handler = FornecedoresHandler()
     result = handler.add(request)
@@ -53,7 +52,8 @@ def add(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'fornecedores.html', {'fornecedor': result.result['data']})
+    form = FornecedoresForm()
+    return render(request, 'fornecedores.form.html', {'fornecedor': result , 'form': form})
 
 @require_http_methods(["POST"])
 def update(request):

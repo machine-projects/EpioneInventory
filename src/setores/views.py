@@ -4,6 +4,7 @@ from setores.handler import SetoresHandler
 from .models import Setores
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_http_methods
+from setores.forms import SetoresForm
 
 from django.contrib import messages
 
@@ -41,9 +42,9 @@ def get(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'index.html', {'produto': result.result['data']})
+    return render(request, 'setores.html', {'setor': result})
         
-@require_http_methods(["POST"])
+@require_http_methods(["POST", "GET"])
 def add(request):
     handler = SetoresHandler()
     result = handler.add(request)
@@ -51,7 +52,8 @@ def add(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'index.html', {'produto': result.result['data']})
+    form = SetoresForm()
+    return render(request, 'setores.form.html', {'setor': result.result['data'], 'form': form})
 
 @require_http_methods(["POST"])
 def update(request):
@@ -61,7 +63,7 @@ def update(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'index.html', {'produto': result.result['data']})
+    return render(request, 'index.html', {'setor': result.result['data']})
 
 @require_http_methods(["POST"])
 def delete(request):
@@ -71,4 +73,4 @@ def delete(request):
         messages.add_message(request, messages.ERROR, result.message)
     else: 
         messages.add_message(request, messages.SUCCESS, result.message)
-    return render(request, 'index.html', {'produto': result.result['data']})
+    return render(request, 'index.html', {'setor': result.result['data']})
