@@ -17,7 +17,7 @@ class Produtos(models.Model):
     tipo = models.CharField(max_length=50, choices=TIPO_CHOICES, null=False)
     media_compra = models.FloatField(null=False, default=0)
     imagem = CustomImageField(null=True)
-    categoria_ativo = models.ForeignKey(CategoriaAtivo, on_delete=models.CASCADE)
+    categoria_ativo = models.ForeignKey(CategoriaAtivo, on_delete=models.CASCADE, null=True)
     class Meta:
         db_table = 'produtos'
 

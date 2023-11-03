@@ -7,10 +7,9 @@ class ProdutosForm(forms.ModelForm):
 
     nome = forms.CharField(max_length=50, required=True, label='Nome')
     tipo = forms.CharField(max_length=50, required=True, label='Tipo')
-    valor_compra = forms.FloatField(required=True, label='Valor da compra')
-    prazo_validade = forms.DateField(required=False, label='Prazo de validade')
-    quantidade_disponivel = forms.IntegerField(required=True, label='Quantidade')
+    media_compra = forms.FloatField(required=False, label='Valor da compra')
     imagem = CustomImageField()
+    categoria_ativo = forms.IntegerField(required=False, label='Categoria do Ativo')
     class Meta:
         model = Produtos
         fields = [ "nome", "tipo", "imagem"]

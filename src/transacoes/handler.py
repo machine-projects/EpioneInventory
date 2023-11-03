@@ -12,15 +12,14 @@ class TransacoesHandler():
     def _transacoes_dict(self, formdata):
         return {
             'id': formdata.id,
-            'produto_id': formdata.produto_id,
-            'fornecedor_id': formdata.fornecedor_id,
-            'quantidade': formdata.quantidade,
-            'valor': formdata.valor,
-            'tipo_transacao': formdata.tipo_transacao,
+           ' tipo_transacao': formdata.tipo_transacao.id,
             'tipo_entrada': formdata.tipo_entrada,
             'tipo_saida': formdata.tipo_saida,
             'tipo_realocacao': formdata.tipo_realocacao,
-            'status': formdata.status,
+            'status': formdata.status.id,
+            'setor': formdata.setor.id,
+            'inventario_insumo': formdata.inventario_insumo,
+            'inventario_ativo': formdata.inventario_ativo,
         }
 
 
@@ -28,15 +27,14 @@ class TransacoesHandler():
         query = Q()
         parameter_mapping = {
             'id': 'id',
-            'produto_id': 'produto_id',
-            'fornecedor_id': 'fornecedor_id',
-            'quantidade': 'quantidade',
-            'valor': 'valor',
             'tipo_transacao': 'tipo_transacao',
             'tipo_entrada': 'tipo_entrada',
             'tipo_saida': 'tipo_saida',
             'tipo_realocacao': 'tipo_realocacao',
             'status': 'status',
+            'setor': 'setor',
+            'inventario_insumo': 'inventario_insumo',
+            'inventario_ativo': 'inventario_ativo',
         }
         for parameter, field in parameter_mapping.items():
             value = request.GET.get(parameter)
@@ -57,13 +55,16 @@ class TransacoesHandler():
     def add(self, request):
         form = TransacoesForm(request.POST, request.FILES)
         
-        form_anexo.is_valid()
         if form.is_valid():
             # Se o formulário
-            novo_transacao = form.save()
-            form_anexo = AnexoForm(request.POST, request.FILES, instancia=request.resolver_match.app_name, id_operacao=1)
+            novo_transacao = form.instance
+            novo_transacao.valor_total = 100.0
+            novo_transacao.save()
+            form_anexo = AnexoForm(request.POST, request.FILES, instancia=request.resolver_match.app_name, id_operacao=novo_transacao.id)
             form_anexo.is_valid()
-            form_anexo
+            form_anexo.save()
+            
+            
             return HandlerResult('Produto Criado com sucesso!',
                                  self._transacoes_dict(novo_transacao),
                                  status_code=201)

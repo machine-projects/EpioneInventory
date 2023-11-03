@@ -4,6 +4,14 @@ from django.db import migrations, models
 import django.db.models.deletion
 
 
+def add_initial_data(apps, schema_editor):
+    TipoRealocacao = apps.get_model('transacoes', 'TipoRealocacao')
+
+    TipoRealocacao.objects.create(nome='Realocação Interna')
+
+
+
+    
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -68,4 +76,5 @@ class Migration(migrations.Migration):
                 'db_table': 'transacoes_inventario_ativo',
             },
         ),
+        migrations.RunPython(add_initial_data),
     ]

@@ -16,9 +16,8 @@ class ProdutosHandler():
                 'id': produto.id,
                 "nome": produto.nome,
                 "tipo": produto.tipo,
-                "valor_compra": produto.valor_compra,
-                "prazo_validade": produto.prazo_validade,
-                "quantidade_disponivel": produto.quantidade_disponivel,
+                "media_compra": produto.media_compra,
+                "categoria_ativo": produto.categoria_ativo,
                 'imagem': str(produto.imagem.url) if produto.imagem and produto.imagem.url else None
 
             }

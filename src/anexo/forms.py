@@ -19,10 +19,12 @@ class MultipleFileField(forms.FileField):
 
 class AnexoForm(forms.Form):
     arquivo = MultipleFileField(required=False)
-    def __init__(self, instancia, id_operacao, *args, **kwargs):
+    def __init__(self, *args, **kwargs):
+        self.instancia = kwargs.get('instancia', None)
+        self.id_operacao = kwargs.get('id_operacao', None)
+        kwargs.pop('instancia')
+        kwargs.pop('id_operacao')
         super(AnexoForm, self).__init__(*args, **kwargs)
-        self.instancia = instancia
-        self.id_operacao = id_operacao
     class Meta:
         model = Anexo
         fields = ["arquivo"]
@@ -38,5 +40,6 @@ class AnexoForm(forms.Form):
         return cleaned_data
     def save(self):   
         arquivo = self.cleaned_data['arquivo']
-        anexo = Anexo(arquivo=arquivo, instacia=self.instacia, id_operacao=self.id_operacao)
-        anexo.save()
+        if arquivo:
+            anexo = Anexo(arquivo=arquivo, instacia=self.instancia, id_operacao=self.id_operacao)
+            anexo.save()
