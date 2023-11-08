@@ -20,3 +20,4 @@ class TransacoesValidator:
     #     ]
 
     # }
+    # Pydantic
