@@ -30,8 +30,6 @@ class Transacoes(models.Model):
     tipo_realocacao = models.ForeignKey(TipoRealocacao, on_delete=models.CASCADE, null=True, blank=True)
     status = models.ForeignKey(Status, on_delete=models.CASCADE)
     setor = models.ForeignKey(Setores, on_delete=models.CASCADE)
-    inventario_insumo = models.ForeignKey(InventarioInsumo, on_delete=models.CASCADE, null=True, blank=True)
-    inventario_ativo = models.ForeignKey(InventarioAtivo, on_delete=models.CASCADE, null=True, blank=True)
     class Meta:
         db_table = 'transacoes'
 

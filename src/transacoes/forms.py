@@ -1,13 +1,12 @@
 from django import forms
-
+from django.forms import formsets
 from produtos.models import Produtos
-from .models import Transacoes, TipoTransacao, TipoEntrada, TipoSaida, TipoRealocacao, Status
+from .models import Transacoes, TipoTransacao, TipoEntrada, TipoSaida, TipoRealocacao, Status, TransacaoInventarioInsumo, TransacaoInventarioAtivo
 from anexo.models import Anexo
 
 
+
 class TransacoesForm(forms.ModelForm):
-    produtos = forms.ModelMultipleChoiceField(queryset=Produtos.objects.all(), label="Selecionar Produtos", required=True)
-    
     class Meta:
         model = Transacoes
         fields = ['tipo_transacao',
