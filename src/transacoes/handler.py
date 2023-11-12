@@ -1,26 +1,78 @@
 import os
 from django.core.paginator import Paginator
 from common.handler_result import HandlerResult
-from transacoes.forms import TransacoesForm
 from transacoes.models import Transacoes
+from produtos.models import Produtos
 from django.db.models import Q
 from anexo.forms import AnexoForm
+import json
+from jsonschema import validate
 
 class TransacoesHandler():
     def __init__(self):
         pass
+    def add_transacao_insumo(self, request):
+        pass
     def _transacoes_dict(self, formdata):
         return {
             'id': formdata.id,
-           ' tipo_transacao': formdata.tipo_transacao.id,
+            'tipo_transacao': formdata.tipo_transacao.id,
             'tipo_entrada': formdata.tipo_entrada,
             'tipo_saida': formdata.tipo_saida,
             'tipo_realocacao': formdata.tipo_realocacao,
             'status': formdata.status.id,
             'setor': formdata.setor.id,
-            'inventario_insumo': formdata.inventario_insumo,
-            'inventario_ativo': formdata.inventario_ativo,
+            "produtos": formdata.produtos
         }
+    def calcula_total_produto(self, payload):
+        return len(payload.get('produtos'))
+    def add_tipo_entrada(self, payload):
+        produtos = []
+        produtos_tipo_insumo = []
+        produtos_tipo_ativo = []
+        for produto_id in  payload.get('produtos'):
+            produtos.append(Produtos.objects.get(id=produto_id))
+        for produto in produtos:
+            if produto.tipo == "Insumo":
+                pass
+            elif produto.tipo == "Ativo":
+                pass
+            else: raise "Tipo de Produto Invalido"
+            
+    def add(self, request):
+        payload = json.loads(request.body)
+        schema = {
+            "properties": {
+                'tipo_transacao': {'type': 'integer'},
+                'tipo_entrada': {'type': ['integer', 'null']},
+                'tipo_saida': {'type': ['integer', 'null']},
+                'tipo_realocacao': {'type': ['integer', 'null']},
+                'status': {'type': 'integer'},
+                'setor': {'type': 'integer'},
+                'produtos': {'type': 'array',
+                             'items': {'type': 'integer'}},
+            },
+        }
+        validate(instance=payload, schema=schema)
+        # Entrada
+        if payload.get('tipo_transacao') == 1:
+            self.add_tipo_entrada(payload)
+        # Realocacao
+        elif payload.get('tipo_transacao') == 2:
+            pass
+        # Saida
+        elif payload.get('tipo_transacao') == 3:
+            pass
+        else: 
+            raise 'Tipo de Transação Invalido'
+        
+        # return HandlerResult('', payload_validate)
+
+    
+
+
+
+
 
 
     def get_paginate(self, request):
@@ -49,56 +101,6 @@ class TransacoesHandler():
             for transacao in page_obj
         ]
         return HandlerResult('Pesquisa realizada com sucesso!',
-                            data=transacaos,
-                         pagination=paginator)
+                             data=transacaos,
+                             pagination=paginator)
 
-    def add(self, request):
-        form = TransacoesForm(request.POST, request.FILES)
-        
-        if form.is_valid():
-            # Se o formulário
-            novo_transacao = form.instance
-            novo_transacao.valor_total = 100.0
-            novo_transacao.save()
-            form_anexo = AnexoForm(request.POST, request.FILES, instancia=request.resolver_match.app_name, id_operacao=novo_transacao.id)
-            form_anexo.is_valid()
-            form_anexo.save()
-            
-            
-            return HandlerResult('Produto Criado com sucesso!',
-                                 self._transacoes_dict(novo_transacao),
-                                 status_code=201)
-        return HandlerResult('Formulario Invalido!',
-                             data=dict(form.errors),
-                             error=True,
-                             status_code=400)
-
-    def update(self, request):
-        try:
-            _id = request.POST.get("id")
-            if not _id or not _id.isnumeric():
-                return HandlerResult('ID inválido!', error=True,
-                                    status_code=400)
-            _id = int(_id)
-            transacao = Transacoes.objects.get(id=_id)
-            form = TransacoesForm(request.POST, instance=transacao)
-            if not form.is_valid():
-                return HandlerResult('Formulario inválido!', error=True, data=form.errors,
-                                    status_code=400)
-            data = form.save()
-            data = self._transacoes_dict(data)
-            return HandlerResult('Produto alterado com sucesso', data=data)
-        except Exception as e:
-            return HandlerResult('Produto não encontrado', error=True, status_code=500, data=str(e))
-
-    def delete(self, request):
-        _id = request.POST.get("id")
-        if not _id or not _id.isnumeric():
-            return HandlerResult("ID inválido", error=True, status_code=400)
-        _id = int(_id)
-        data = dict(id=_id)
-        transacao = Transacoes.objects.filter(id=_id).exists()
-        if transacao:
-            transacao = Transacoes.objects.filter(id=_id).delete()
-            return HandlerResult("Produto excluído com sucesso", data=data)
-        return HandlerResult("Produto não encontrado", data=data, status_code=404)
