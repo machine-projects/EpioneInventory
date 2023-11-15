@@ -7,7 +7,7 @@ from django.db.models import Q
 from anexo.forms import AnexoForm
 import json
 from jsonschema import validate
-
+from inventario.models import InventarioAtivo, InventarioInsumo
 
 class TransacoesHandler():
     def __init__(self):
@@ -25,9 +25,22 @@ class TransacoesHandler():
             "produtos": formdata.produtos
         }
 
-    def add_transacao_insumo(self, payload):
-        # Produtos.objects.get
-        pass
+    def add_transacao_insumo(self, data):
+        inventario_insumos = []
+        for item_inventario in data:
+            
+            inventario_insumo = InventarioInsumo(**item_inventario)
+            inventario_insumos.append(inventario_insumo)
+
+        # Use bulk_create para criar os objetos no banco de dados
+        InventarioInsumo.objects.bulk_create(inventario_insumos)
+        return inventario_insumos
+    def add_transacao_ativo(self, data):
+        inventario_ativos = []
+        for item_inventario in data:
+            inventario_ativo = InventarioAtivo.objects.add(item_inventario)
+            inventario_ativos.append(inventario_ativo)
+        return inventario_ativos
 
     def calcula_total_produto(self, payload):
         return len(payload.get('produtos'))
@@ -36,31 +49,58 @@ class TransacoesHandler():
         produtos = []
         produtos_tipo_insumo = []
         produtos_tipo_ativo = []
-        for produto_id in payload.get('produtos'):
-            produto = Produtos.objects.get(id=produto_id)
+        total_custo = 0
+        for produto_payload in payload.get('produtos'):
+            produto = Produtos.objects.get(id=produto_payload.get('produto_id'))
+
+            total_custo += produto_payload.get('custo')
             if produto.tipo == "Insumo":
-                produtos_tipo_insumo.append(produto)
+                produtos_tipo_insumo.append(produto_payload)
             elif produto.tipo == "Ativo":
-                produtos_tipo_ativo.append(produto)
+                produtos_tipo_ativo.append(produto_payload)
             produtos.append(produto)
+        
+        if len(produtos_tipo_insumo):
+            self.add_transacao_insumo(produtos_tipo_insumo)
+        if len(produtos_tipo_ativo):
+            self.add_transacao_ativo(produtos_tipo_ativo)
+                    
+        
+        
 
     def add(self, request):
         payload = json.loads(request.body)
         schema = {
-            "properties": {
-                'tipo_transacao': {'type': 'integer'},
-                'tipo_entrada': {'type': ['integer', 'null']},
-                'tipo_saida': {'type': ['integer', 'null']},
-                'tipo_realocacao': {'type': ['integer', 'null']},
-                'status': {'type': 'integer'},
-                'setor': {'type': 'integer'},
-                "produtos": {
-                    "type": "array",
+  "type": "object",
+  "properties": {
+    "tipo_transacao": {"type": "integer"},
+    "tipo_entrada": {"type": ["integer", "null"]},
+    "tipo_saida": {"type": ["integer", "null"]},
+    "tipo_realocacao": {"type": ["integer", "null"]},
+    "status": {"type": "integer"},
+    "setor": {"type": "integer"},
+    "produtos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "produto_id": {"type": "integer"},
+          "setor_id": {"type": "integer"},
+          "fornecedor_id": {"type": "integer"},
+          "custo": {"type": "number"},
+          
+          "numero_serie": {"type": ["string", "null"]},
+          "numero_patrimonio": {"type": ["string", "null"]},
+          "numero_anotacao": {"type": ["string", "null"]},
+          
+        },
+        "required": ["produto_id", "custo", "setor_id", "fornecedor_id"]
+      }
+    }
+  },
+  "required": ["tipo_transacao", "status", "setor", "produtos"]
+}
 
-                }
-            }
-
-        }
         validate(instance=payload, schema=schema)
         # Entrada
         if payload.get('tipo_transacao') == 1:
@@ -75,7 +115,9 @@ class TransacoesHandler():
             raise 'Tipo de Transação Invalido'
 
         # return HandlerResult('', payload_validate)
-
+    # def dtoInventario(self, instace, payload):
+    #     if instace.tipo == 'Insumo':
+    #         return {'produto': }
     def get_paginate(self, request):
         query = Q()
         parameter_mapping = {
