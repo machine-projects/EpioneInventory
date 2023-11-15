@@ -8,11 +8,11 @@ from anexo.forms import AnexoForm
 import json
 from jsonschema import validate
 
+
 class TransacoesHandler():
     def __init__(self):
         pass
-    def add_transacao_insumo(self, request):
-        pass
+
     def _transacoes_dict(self, formdata):
         return {
             'id': formdata.id,
@@ -24,21 +24,26 @@ class TransacoesHandler():
             'setor': formdata.setor.id,
             "produtos": formdata.produtos
         }
+
+    def add_transacao_insumo(self, payload):
+        # Produtos.objects.get
+        pass
+
     def calcula_total_produto(self, payload):
         return len(payload.get('produtos'))
+
     def add_tipo_entrada(self, payload):
         produtos = []
         produtos_tipo_insumo = []
         produtos_tipo_ativo = []
-        for produto_id in  payload.get('produtos'):
-            produtos.append(Produtos.objects.get(id=produto_id))
-        for produto in produtos:
+        for produto_id in payload.get('produtos'):
+            produto = Produtos.objects.get(id=produto_id)
             if produto.tipo == "Insumo":
-                pass
+                produtos_tipo_insumo.append(produto)
             elif produto.tipo == "Ativo":
-                pass
-            else: raise "Tipo de Produto Invalido"
-            
+                produtos_tipo_ativo.append(produto)
+            produtos.append(produto)
+
     def add(self, request):
         payload = json.loads(request.body)
         schema = {
@@ -49,9 +54,12 @@ class TransacoesHandler():
                 'tipo_realocacao': {'type': ['integer', 'null']},
                 'status': {'type': 'integer'},
                 'setor': {'type': 'integer'},
-                'produtos': {'type': 'array',
-                             'items': {'type': 'integer'}},
-            },
+                "produtos": {
+                    "type": "array",
+
+                }
+            }
+
         }
         validate(instance=payload, schema=schema)
         # Entrada
@@ -63,17 +71,10 @@ class TransacoesHandler():
         # Saida
         elif payload.get('tipo_transacao') == 3:
             pass
-        else: 
+        else:
             raise 'Tipo de Transação Invalido'
-        
+
         # return HandlerResult('', payload_validate)
-
-    
-
-
-
-
-
 
     def get_paginate(self, request):
         query = Q()
@@ -103,4 +104,3 @@ class TransacoesHandler():
         return HandlerResult('Pesquisa realizada com sucesso!',
                              data=transacaos,
                              pagination=paginator)
-
