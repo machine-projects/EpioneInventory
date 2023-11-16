@@ -25,7 +25,7 @@ class TransacoesHandler():
             "produtos": formdata.produtos
         }
 
-    def add_transacao_insumo(self, data):
+    def add_transacao_insumo(self, data, transacao):
         inventario_insumos = []
         for item_inventario in data:
             
@@ -33,25 +33,37 @@ class TransacoesHandler():
             inventario_insumos.append(inventario_insumo)
 
         # Use bulk_create para criar os objetos no banco de dados
-        InventarioInsumo.objects.bulk_create(inventario_insumos)
+        insert_inventario_insumo = InventarioInsumo.objects.bulk_create(inventario_insumos)
         return inventario_insumos
-    def add_transacao_ativo(self, data):
+    
+    def add_transacao_ativo(self, data, transacao):
         inventario_ativos = []
         for item_inventario in data:
             inventario_ativo = InventarioAtivo.objects.add(item_inventario)
             inventario_ativos.append(inventario_ativo)
         return inventario_ativos
 
-    def calcula_total_produto(self, payload):
-        return len(payload.get('produtos'))
 
+    def create_transacao(self, payload, valor_total):
+        dto = {
+        'valor_total': valor_total,
+        'tipo_transacao': payload.get('tipo_transacao'),
+        'status': payload.get('status'),
+        'tipo_entrada': payload.get('tipo_entrada'),
+        'tipo_realocacao': payload.get('tipo_realocacao'),
+        'tipo_saida': payload.get('tipo_saida'),
+        'setor': payload.get('setor'),
+    }
+        return Transacoes.objects.create(**dto)
+        
+        
     def add_tipo_entrada(self, payload):
         produtos = []
         produtos_tipo_insumo = []
         produtos_tipo_ativo = []
         total_custo = 0
         for produto_payload in payload.get('produtos'):
-            produto = Produtos.objects.get(id=produto_payload.get('produto_id'))
+            produto = Produtos.objects.get(id=produto_payload.get('produto'))
 
             total_custo += produto_payload.get('custo')
             if produto.tipo == "Insumo":
@@ -59,11 +71,12 @@ class TransacoesHandler():
             elif produto.tipo == "Ativo":
                 produtos_tipo_ativo.append(produto_payload)
             produtos.append(produto)
-        
+
+        transacao = self.create_transacao(payload, total_custo)
         if len(produtos_tipo_insumo):
-            self.add_transacao_insumo(produtos_tipo_insumo)
+            self.add_transacao_insumo(produtos_tipo_insumo, transacao)
         if len(produtos_tipo_ativo):
-            self.add_transacao_ativo(produtos_tipo_ativo)
+            self.add_transacao_ativo(produtos_tipo_ativo, transacao)
                     
         
         
@@ -84,9 +97,9 @@ class TransacoesHandler():
       "items": {
         "type": "object",
         "properties": {
-          "produto_id": {"type": "integer"},
-          "setor_id": {"type": "integer"},
-          "fornecedor_id": {"type": "integer"},
+          "produto": {"type": "integer"},
+          "setor": {"type": "integer"},
+          "fornecedor": {"type": "integer"},
           "custo": {"type": "number"},
           
           "numero_serie": {"type": ["string", "null"]},
@@ -94,7 +107,7 @@ class TransacoesHandler():
           "numero_anotacao": {"type": ["string", "null"]},
           
         },
-        "required": ["produto_id", "custo", "setor_id", "fornecedor_id"]
+        "required": ["produto", "custo", "setor", "fornecedor"]
       }
     }
   },
