@@ -34,13 +34,13 @@ class Transacoes(models.Model):
         db_table = 'transacoes'
 
 class TransacaoInventarioInsumo(models.Model):
-    trasacao = models.ForeignKey(Transacoes, on_delete=models.CASCADE)
+    transacao = models.ForeignKey(Transacoes, on_delete=models.CASCADE)
     inventario = models.ForeignKey(InventarioInsumo, on_delete=models.CASCADE)
     class Meta:
         db_table = 'transacoes_inventario_insumo'
 
 class TransacaoInventarioAtivo(models.Model):
-    trasacao = models.ForeignKey(Transacoes, on_delete=models.CASCADE)
+    transacao = models.ForeignKey(Transacoes, on_delete=models.CASCADE)
     inventario = models.ForeignKey(InventarioAtivo, on_delete=models.CASCADE)
     class Meta:
         db_table = 'transacoes_inventario_ativo'
