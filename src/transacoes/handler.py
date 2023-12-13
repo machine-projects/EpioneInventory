@@ -112,12 +112,11 @@ class TransacoesHandler():
 
         transacao = self.create_transacao(payload, total_custo)
         if len(produtos_tipo_insumo):
-            transacao_insumo = self.add_transacao_insumo(produtos_tipo_insumo, transacao)
-            return transacao_insumo
+            result = self.add_transacao_insumo(produtos_tipo_insumo, transacao)
+            
         if len(produtos_tipo_ativo):
-            transacao_ativo = self.add_transacao_ativo(produtos_tipo_ativo, transacao)
-            return transacao_ativo
-        
+            result = self.add_transacao_ativo(produtos_tipo_ativo, transacao)
+        return result        
         
 
     def add(self, request):
@@ -156,7 +155,8 @@ class TransacoesHandler():
         validate(instance=payload, schema=schema)
         # Entrada
         if payload.get('tipo_transacao') == 1:
-            self.add_tipo_entrada(payload)
+            data = self.add_tipo_entrada(payload)
+            return HandlerResult("Produtos Adicionados!", data)
         # Realocacao
         elif payload.get('tipo_transacao') == 2:
             pass
