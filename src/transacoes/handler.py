@@ -28,6 +28,22 @@ class TransacoesHandler():
             'setor': formdata.setor.id,
             "produtos": formdata.produtos
         }
+        
+    def respose(self, transacaosInventarioInsumo):
+        result = []
+        for transacaoInventarioInsumo in transacaosInventarioInsumo:
+            data = {'transacao_inventario_insumo_id': transacaoInventarioInsumo.id,
+            'transacao_id': transacaoInventarioInsumo.transacao_id,
+             'inventario': {
+            'fornecedor_id': transacaoInventarioInsumo.inventario.fornecedor_id,
+            'custo': transacaoInventarioInsumo.inventario.custo,
+            'fornecedor_id': transacaoInventarioInsumo.inventario.fornecedor_id,
+            'setor_id': transacaoInventarioInsumo.inventario.setor_id
+            }
+             }
+            result.append(data)
+        return result
+        
     def add_transacao_inventario_insumo(self, inventario_insumos, transacao):
         list_transacao_inventario_insumo = []
         for inventario_insumo_obj in inventario_insumos:
@@ -156,7 +172,8 @@ class TransacoesHandler():
         # Entrada
         if payload.get('tipo_transacao') == 1:
             data = self.add_tipo_entrada(payload)
-            return HandlerResult("Produtos Adicionados!", data)
+            
+            return HandlerResult("Produtos Adicionados!", self.respose(data))
         # Realocacao
         elif payload.get('tipo_transacao') == 2:
             pass
