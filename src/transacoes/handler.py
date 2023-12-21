@@ -171,8 +171,10 @@ class TransacoesHandler():
         validate(instance=payload, schema=schema)
         # Entrada
         if payload.get('tipo_transacao') == 1:
-            data = self.add_tipo_entrada(payload)
-            
+            try:
+                data = self.add_tipo_entrada(payload)
+            except Exception as e:
+                return HandlerResult("Erro ao na transação!", error=True,exception=str(e))
             return HandlerResult("Produtos Adicionados!", self.respose(data))
         # Realocacao
         elif payload.get('tipo_transacao') == 2:
