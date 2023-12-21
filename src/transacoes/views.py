@@ -1,6 +1,5 @@
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
-from transacoes.forms import TransacoesForm
 from transacoes.handler import TransacoesHandler
 from .models import Transacoes
 from django.core.paginator import Paginator
