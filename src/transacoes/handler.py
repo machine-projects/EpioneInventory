@@ -5,7 +5,7 @@ from fornecedores.models import Fornecedores
 import inventario
 import setores
 from setores.models import Setores
-from transacoes.models import Status, TipoEntrada, TipoRealocacao, TipoSaida, TipoTransacao, TransacaoInventarioInsumo, Transacoes
+from transacoes.models import Status, TipoEntrada, TipoRealocacao, TipoSaida, TipoTransacao, TransacaoInventarioInsumo,TransacaoInventarioAtivo, Transacoes
 from produtos.models import Produtos
 from django.db.models import Q
 from anexo.forms import AnexoForm
@@ -32,7 +32,7 @@ class TransacoesHandler():
     def respose(self, transacaosInventarioInsumo):
         result = []
         for transacaoInventarioInsumo in transacaosInventarioInsumo:
-            data = {'transacao_inventario_insumo_id': transacaoInventarioInsumo.id,
+            data = {transacaoInventarioInsumo._meta.db_table: transacaoInventarioInsumo.id,
             'transacao_id': transacaoInventarioInsumo.transacao_id,
              'inventario': {
             'fornecedor_id': transacaoInventarioInsumo.inventario.fornecedor_id,
@@ -44,28 +44,32 @@ class TransacoesHandler():
             result.append(data)
         return result
         
-    def add_transacao_inventario_insumo(self, inventario_insumos, transacao):
-        list_transacao_inventario_insumo = []
-        for inventario_insumo_obj in inventario_insumos:
-            # inventario_insumo = Produtos.objects.get(id=inventario_insumo_obj.id)
+    def add_transacao_inventario(self, inventarios, transacao, tipo_transacao):
+        list_transacao_inventario = []
+        for inventario_obj in inventarios:
+            # inventario = Produtos.objects.get(id=inventario_obj.id)
             transacao =  Transacoes.objects.get(id=transacao.id)
-            transacao_inventario_insumo_payload = {
+            transacao_inventario_payload = {
                 'transacao':  transacao,
-                'inventario': inventario_insumo_obj
+                'inventario': inventario_obj
             }
-            transacao_inventario_insumo = TransacaoInventarioInsumo.objects.create(**transacao_inventario_insumo_payload)
-            list_transacao_inventario_insumo.append(transacao_inventario_insumo)
+            if tipo_transacao == 'Insumo':
+                transacao_inventario = TransacaoInventarioInsumo.objects.create(**transacao_inventario_payload)
+            else:
+                transacao_inventario = TransacaoInventarioAtivo.objects.create(**transacao_inventario_payload)
+            list_transacao_inventario.append(transacao_inventario)
         
-        return list_transacao_inventario_insumo
+        return list_transacao_inventario
     
-    def add_transacao_insumo(self, data, transacao):
-        inventario_insumos = []
+
+    def add_transacao(self, data, transacao, tipo_transacao):
+        inventario_list = []
         for item_inventario in data:
             produto = Produtos.objects.get(id=item_inventario.get('produto'))
             setor = Setores.objects.get(id=item_inventario.get('setor'))
             fornecedor = Fornecedores.objects.get(id=item_inventario.get('fornecedor'))
             custo = item_inventario.get('fornecedor')
-            payload_inventario_insumo = {
+            payload_inventario = {
                 'produto': produto,
                 'setor': setor,
                 'fornecedor': fornecedor,
@@ -73,18 +77,14 @@ class TransacoesHandler():
             }
             
             # Crie cada objeto individualmente
-            inventario_insumo = InventarioInsumo.objects.create(**payload_inventario_insumo)
-            
+            if tipo_transacao == "Ativo":
+                inventario = InventarioAtivo.objects.create(**payload_inventario)
+            else:
+                inventario = InventarioInsumo.objects.create(**payload_inventario)
+                
              # Adicione o objeto à lista
-            inventario_insumos.append(inventario_insumo)
-        return self.add_transacao_inventario_insumo(inventario_insumos, transacao)
-    
-    def add_transacao_ativo(self, data, transacao):
-        inventario_ativos = []
-        for item_inventario in data:
-            inventario_ativo = InventarioAtivo.objects.add(item_inventario)
-            inventario_ativos.append(inventario_ativo)
-        return inventario_ativos
+            inventario_list.append(inventario)
+        return self.add_transacao_inventario(inventario_list, transacao, tipo_transacao)
 
 
     def create_transacao(self, payload, valor_total):
@@ -128,10 +128,10 @@ class TransacoesHandler():
 
         transacao = self.create_transacao(payload, total_custo)
         if len(produtos_tipo_insumo):
-            result = self.add_transacao_insumo(produtos_tipo_insumo, transacao)
+            result = self.add_transacao(produtos_tipo_insumo, transacao, 'Insumo')
             
         if len(produtos_tipo_ativo):
-            result = self.add_transacao_ativo(produtos_tipo_ativo, transacao)
+            result = self.add_transacao(produtos_tipo_ativo, transacao, 'Ativo')
         return result        
         
 
