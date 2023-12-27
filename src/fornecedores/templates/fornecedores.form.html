@@ -4,9 +4,14 @@
 
 {% block template %}
 <template id="contentpage">
-    {% include 'base_nav.html' with name='Novo Fornecedor' %}
+  {% include 'base_nav.html' with name='Novo Fornecedor' %}
 
     <div class="container-fluid p-5">
+      {%if fornecedor.message%}
+      <div class="alert alert-success" role="alert">
+        {{fornecedor.message}}
+      </div>
+      {%endif%}
       <div class="row">
         <div class="col">
           {% include 'common_form.html' with form=form %}
