@@ -5,13 +5,14 @@ from fornecedores.models import Fornecedores
 import inventario
 import setores
 from setores.models import Setores
-from transacoes.models import Status, TipoEntrada, TipoRealocacao, TipoSaida, TipoTransacao, TransacaoInventarioInsumo,TransacaoInventarioAtivo, Transacoes
+from transacoes.models import Status, TipoEntrada, TipoRealocacao, TipoSaida, TipoTransacao, TransacaoInventarioInsumo, TransacaoInventarioAtivo, Transacoes
 from produtos.models import Produtos
 from django.db.models import Q
 from anexo.forms import AnexoForm
 import json
 from jsonschema import validate
 from inventario.models import InventarioAtivo, InventarioInsumo
+
 
 class TransacoesHandler():
     def __init__(self):
@@ -20,54 +21,56 @@ class TransacoesHandler():
     def _transacoes_dict(self, formdata):
         return {
             'id': formdata.id,
-            'tipo_transacao': formdata.tipo_transacao.id,
-            'tipo_entrada': formdata.tipo_entrada,
-            'tipo_saida': formdata.tipo_saida,
-            'tipo_realocacao': formdata.tipo_realocacao,
-            'status': formdata.status.id,
-            'setor': formdata.setor.id,
-            "produtos": formdata.produtos
+            'tipo_transacao': formdata.tipo_transacao_id or None,
+            'tipo_entrada': formdata.tipo_entrada_id or None,
+            'tipo_saida': formdata.tipo_saida_id or None,
+            'tipo_realocacao': formdata.tipo_realocacao_id or None,
+            'status': formdata.status_id or None,
+            'setor': formdata.setor_id or None,
+            # "produtos": formdata.produtos
         }
-        
+
     def respose(self, transacaosInventarioInsumo):
         result = []
         for transacaoInventarioInsumo in transacaosInventarioInsumo:
             data = {transacaoInventarioInsumo._meta.db_table: transacaoInventarioInsumo.id,
-            'transacao_id': transacaoInventarioInsumo.transacao_id,
-             'inventario': {
-            'fornecedor_id': transacaoInventarioInsumo.inventario.fornecedor_id,
-            'custo': transacaoInventarioInsumo.inventario.custo,
-            'fornecedor_id': transacaoInventarioInsumo.inventario.fornecedor_id,
-            'setor_id': transacaoInventarioInsumo.inventario.setor_id
-            }
-             }
+                    'transacao_id': transacaoInventarioInsumo.transacao_id,
+                    'inventario': {
+                        'fornecedor_id': transacaoInventarioInsumo.inventario.fornecedor_id,
+                        'custo': transacaoInventarioInsumo.inventario.custo,
+                        'fornecedor_id': transacaoInventarioInsumo.inventario.fornecedor_id,
+                        'setor_id': transacaoInventarioInsumo.inventario.setor_id
+                    }
+                    }
             result.append(data)
         return result
-        
+
     def add_transacao_inventario(self, inventarios, transacao, tipo_transacao):
         list_transacao_inventario = []
         for inventario_obj in inventarios:
             # inventario = Produtos.objects.get(id=inventario_obj.id)
-            transacao =  Transacoes.objects.get(id=transacao.id)
+            transacao = Transacoes.objects.get(id=transacao.id)
             transacao_inventario_payload = {
                 'transacao':  transacao,
                 'inventario': inventario_obj
             }
             if tipo_transacao == 'Insumo':
-                transacao_inventario = TransacaoInventarioInsumo.objects.create(**transacao_inventario_payload)
+                transacao_inventario = TransacaoInventarioInsumo.objects.create(
+                    **transacao_inventario_payload)
             else:
-                transacao_inventario = TransacaoInventarioAtivo.objects.create(**transacao_inventario_payload)
+                transacao_inventario = TransacaoInventarioAtivo.objects.create(
+                    **transacao_inventario_payload)
             list_transacao_inventario.append(transacao_inventario)
-        
-        return list_transacao_inventario
-    
 
-    def add_transacao(self, data, transacao, tipo_transacao):
+        return list_transacao_inventario
+
+    def add_inventario(self, data, transacao, tipo_transacao):
         inventario_list = []
         for item_inventario in data:
             produto = Produtos.objects.get(id=item_inventario.get('produto'))
             setor = Setores.objects.get(id=item_inventario.get('setor'))
-            fornecedor = Fornecedores.objects.get(id=item_inventario.get('fornecedor'))
+            fornecedor = Fornecedores.objects.get(
+                id=item_inventario.get('fornecedor'))
             custo = item_inventario.get('fornecedor')
             payload_inventario = {
                 'produto': produto,
@@ -75,43 +78,74 @@ class TransacoesHandler():
                 'fornecedor': fornecedor,
                 'custo': custo,
             }
-            
+
             # Crie cada objeto individualmente
             if tipo_transacao == "Ativo":
-                inventario = InventarioAtivo.objects.create(**payload_inventario)
+                inventario = InventarioAtivo.objects.create(
+                    **payload_inventario)
             else:
-                inventario = InventarioInsumo.objects.create(**payload_inventario)
-                
+                inventario = InventarioInsumo.objects.create(
+                    **payload_inventario)
+
              # Adicione o objeto à lista
             inventario_list.append(inventario)
         return self.add_transacao_inventario(inventario_list, transacao, tipo_transacao)
 
+    def add_saida_inventario(self, data, transacao, tipo_transacao):
+        inventario_list = []
+        for item_inventario in data:
+            produto = Produtos.objects.get(id=item_inventario.get('produto'))
+            setor = Setores.objects.get(id=item_inventario.get('setor'))
+            fornecedor = Fornecedores.objects.get(
+                id=item_inventario.get('fornecedor'))
+            custo = item_inventario.get('fornecedor')
+            payload_inventario = {
+                'produto': produto,
+                'setor': setor,
+                'fornecedor': fornecedor,
+                'custo': custo,
+            }
+
+            # Crie cada objeto individualmente
+            if tipo_transacao == "Ativo":
+                inventario = InventarioAtivo.objects.create(
+                    **payload_inventario)
+            else:
+                inventario = InventarioInsumo.objects.create(
+                    **payload_inventario)
+
+             # Adicione o objeto à lista
+            inventario_list.append(inventario)
+        return self.add_transacao_inventario(inventario_list, transacao, tipo_transacao)
 
     def create_transacao(self, payload, valor_total):
-        tipo_transacao = TipoTransacao.objects.get(id=payload.get('tipo_transacao'))
+        tipo_transacao = TipoTransacao.objects.get(
+            id=payload.get('tipo_transacao'))
         status = Status.objects.get(id=payload.get('status'))
         tipo_entrada = TipoEntrada.objects.get(id=payload.get('tipo_entrada'))
-        if  payload.get('tipo_realocacao'):
-            tipo_realocacao = TipoRealocacao.objects.get(id=payload.get('tipo_realocacao'))
-        else: tipo_realocacao = None
+        if payload.get('tipo_realocacao'):
+            tipo_realocacao = TipoRealocacao.objects.get(
+                id=payload.get('tipo_realocacao'))
+        else:
+            tipo_realocacao = None
         if payload.get('tipo_saida'):
             tipo_saida = TipoSaida.objects.get(id=payload.get('tipo_saida'))
-        else: tipo_saida = None
+        else:
+            tipo_saida = None
         setor = Setores.objects.get(id=payload.get('setor'))
-        
+
         dto = {
-        'valor_total': valor_total,
-        'tipo_transacao': tipo_transacao,
-        'status': status,
-        'tipo_entrada': tipo_entrada,
-        'tipo_realocacao': tipo_realocacao,
-        'tipo_saida': tipo_saida,
-        'setor': setor,
-    }
+            'valor_total': valor_total,
+            'tipo_transacao': tipo_transacao,
+            'status': status,
+            'tipo_entrada': tipo_entrada,
+            'tipo_realocacao': tipo_realocacao,
+            'tipo_saida': tipo_saida,
+            'setor': setor,
+        }
         return Transacoes.objects.create(**dto)
-        
-        
-    def add_tipo_entrada(self, payload):
+
+    def separar_tipos_protutos(self, payload):
         produtos = []
         produtos_tipo_insumo = []
         produtos_tipo_ativo = []
@@ -125,48 +159,66 @@ class TransacoesHandler():
             elif produto.tipo == "Ativo":
                 produtos_tipo_ativo.append(produto_payload)
             produtos.append(produto)
+        return {"produtos": produtos, "produtos_insumo": produtos_tipo_insumo, "produtos_ativo": produtos_tipo_ativo}
 
+    def add_tipo_entrada(self, payload):
+        produtos = self.separar_tipos_protutos(payload)
         transacao = self.create_transacao(payload, total_custo)
-        if len(produtos_tipo_insumo):
-            result = self.add_transacao(produtos_tipo_insumo, transacao, 'Insumo')
-            
-        if len(produtos_tipo_ativo):
-            result = self.add_transacao(produtos_tipo_ativo, transacao, 'Ativo')
-        return result        
-        
+        if len(produtos['produtos_insumo']):
+            result = self.add_inventario(
+                produtos['produtos_insumo'], transacao, 'Insumo')
+        if len(produtos['produtos_ativo']):
+            result = self.add_inventario(
+                produtos['produtos_ativo'], transacao, 'Ativo')
+        return result
+
+    def add_saida_insumo(self, produtos, transacao, tipo_produto):
+
+        pass
+
+    def remove_tipo_saida(self, payload):
+        produtos = self.separar_tipos_protutos(payload)
+        transacao = self.create_transacao(payload, total_custo)
+        if len(produtos['produtos_insumo']):
+            result = self.add_saida_inventario(
+                produtos['produtos_insumo'], transacao, 'Insumo')
+        if len(produtos['produtos_ativo']):
+            result = self.add_saida_inventario(
+                produtos['produtos_ativo'], transacao, 'Ativo')
+        return result
 
     def add(self, request):
         payload = json.loads(request.body)
         schema = {
-  "type": "object",
-  "properties": {
-    "tipo_transacao": {"type": "integer"},
-    "tipo_entrada": {"type": ["integer", "null"]},
-    "tipo_saida": {"type": ["integer", "null"]},
-    "tipo_realocacao": {"type": ["integer", "null"]},
-    "status": {"type": "integer"},
-    "setor": {"type": "integer"},
-    "produtos": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "produto": {"type": "integer"},
-          "setor": {"type": "integer"},
-          "fornecedor": {"type": "integer"},
-          "custo": {"type": "number"},
-          
-          "numero_serie": {"type": ["string", "null"]},
-          "numero_patrimonio": {"type": ["string", "null"]},
-          "numero_anotacao": {"type": ["string", "null"]},
-          
-        },
-        "required": ["produto", "custo", "setor", "fornecedor"]
-      }
-    }
-  },
-  "required": ["tipo_transacao", "status", "setor", "produtos"]
-}
+            "type": "object",
+            "properties": {
+                "tipo_transacao": {"type": "integer"},
+                "tipo_entrada": {"type": ["integer", "null"]},
+                "tipo_saida": {"type": ["integer", "null"]},
+                "tipo_realocacao": {"type": ["integer", "null"]},
+                "status": {"type": "integer"},
+                "setor": {"type": "integer"},
+                "produtos": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "produto": {"type": "integer"},
+                            "setor": {"type": "integer"},
+                            "fornecedor": {"type": "integer"},
+                            "custo": {"type": "number"},
+
+                            "numero_serie": {"type": ["string", "null"]},
+                            "numero_patrimonio": {"type": ["string", "null"]},
+                            "numero_anotacao": {"type": ["string", "null"]},
+
+                        },
+                        "required": ["produto", "custo", "setor", "fornecedor"]
+                    }
+                }
+            },
+            "required": ["tipo_transacao", "status", "setor", "produtos"]
+        }
 
         validate(instance=payload, schema=schema)
         # Entrada
@@ -174,14 +226,46 @@ class TransacoesHandler():
             try:
                 data = self.add_tipo_entrada(payload)
             except Exception as e:
-                return HandlerResult("Erro ao na transação!", error=True,exception=str(e))
+                return HandlerResult("Erro ao na transação!", error=True, exception=str(e))
             return HandlerResult("Produtos Adicionados!", self.respose(data))
-        # Realocacao
-        elif payload.get('tipo_transacao') == 2:
-            pass
-        # Saida
-        elif payload.get('tipo_transacao') == 3:
-            pass
+        else:
+            raise 'Tipo de Transação Invalido'
+
+    def remove(self, request):
+        payload = json.loads(request.body)
+        schema = {
+            "type": "object",
+            "properties": {
+                "tipo_transacao": {"type": "integer"},
+                "tipo_entrada": {"type": ["integer", "null"]},
+                "tipo_saida": {"type": ["integer", "null"]},
+                "tipo_realocacao": {"type": ["integer", "null"]},
+                "status": {"type": "integer"},
+                "setor": {"type": "integer"},
+                "produtos": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "produto": {"type": "integer"},
+                            "setor": {"type": "integer"},
+                            "inventario": {"type": "integer"},
+                        },
+                        "required": ["produto", "setor", "inventario"]
+                    }
+                }
+            },
+            "required": ["tipo_transacao", "tipo_saida", "status", "setor", "produtos"]
+        }
+
+        validate(instance=payload, schema=schema)
+        # Entrada
+        if payload.get('tipo_transacao') == 1:
+            try:
+                data = self.add_tipo_entrada(payload)
+            except Exception as e:
+                return HandlerResult("Erro ao na transação!", error=True, exception=str(e))
+            return HandlerResult("Produtos Adicionados!", self.respose(data))
         else:
             raise 'Tipo de Transação Invalido'
 
@@ -190,23 +274,21 @@ class TransacoesHandler():
     #     if instace.tipo == 'Insumo':
     #         return {'produto': }
     def get_paginate(self, request):
-        query = Q()
-        parameter_mapping = {
-            'id': 'id',
-            'tipo_transacao': 'tipo_transacao',
-            'tipo_entrada': 'tipo_entrada',
-            'tipo_saida': 'tipo_saida',
-            'tipo_realocacao': 'tipo_realocacao',
-            'status': 'status',
-            'setor': 'setor',
-            'inventario_insumo': 'inventario_insumo',
-            'inventario_ativo': 'inventario_ativo',
+        params = {
+            'id': request.GET.get("id", False),
+            'tipo_transacao_id': request.GET.get('tipo_transacao', False),
+            'tipo_entrada_id': request.GET.get("tipo_entrada", False),
+            'tipo_realocacao_id': request.GET.get("tipo_realocacao", False),
+            'tipo_saida_id': request.GET.get("tipo_saida", False),
+            'setor_id': request.GET.get("setor", False),
+            'status_id': request.GET.get("status", False)
         }
-        for parameter, field in parameter_mapping.items():
-            value = request.GET.get(parameter)
-            if value is not None:
-                query &= Q(**{field: value})
-        transacao = Transacoes.objects.filter(query)
+        query = {}
+        for key in params.keys():
+            param = params.get(key)
+            if param: query[key]=int(param)
+        
+        transacao = Transacoes.objects.filter(**query)
         page_number = request.GET.get("page", 1)
         paginator = Paginator(transacao, 10)
         page_obj = paginator.get_page(page_number)
