@@ -26,8 +26,7 @@ class TransacoesHandler():
             'tipo_saida': formdata.tipo_saida_id or None,
             'tipo_realocacao': formdata.tipo_realocacao_id or None,
             'status': formdata.status_id or None,
-            'setor': formdata.setor_id or None,
-            # "produtos": formdata.produtos
+            'setor': formdata.setor_id or None
         }
 
     def respose(self, transacaosInventarioInsumo):
@@ -159,11 +158,11 @@ class TransacoesHandler():
             elif produto.tipo == "Ativo":
                 produtos_tipo_ativo.append(produto_payload)
             produtos.append(produto)
-        return {"produtos": produtos, "produtos_insumo": produtos_tipo_insumo, "produtos_ativo": produtos_tipo_ativo}
+        return {"produtos": produtos, "produtos_insumo": produtos_tipo_insumo, "produtos_ativo": produtos_tipo_ativo, 'total_custo': total_custo}
 
     def add_tipo_entrada(self, payload):
         produtos = self.separar_tipos_protutos(payload)
-        transacao = self.create_transacao(payload, total_custo)
+        transacao = self.create_transacao(payload, produtos['total_custo'])
         if len(produtos['produtos_insumo']):
             result = self.add_inventario(
                 produtos['produtos_insumo'], transacao, 'Insumo')
@@ -287,15 +286,26 @@ class TransacoesHandler():
         for key in params.keys():
             param = params.get(key)
             if param: query[key]=int(param)
-        
+        # if query.get('setor')
         transacao = Transacoes.objects.filter(**query)
+        
         page_number = request.GET.get("page", 1)
         paginator = Paginator(transacao, 10)
+        
         page_obj = paginator.get_page(page_number)
         transacaos = [
             self._transacoes_dict(transacao)
             for transacao in page_obj
         ]
+        produtos = []
+        for item in transacaos:
+            id = item.get('id')
+            if id:
+                transacao_inventario_ativo = TransacaoInventarioAtivo.objects.filter(transacao_id=id)
+                transacao_inventario_insumo = TransacaoInventarioInsumo.objects.filter(transacao_id=id)
+                produtos = [*produtos, *transacao_inventario_ativo, *transacao_inventario_insumo]
+        
+        print(produtos)
         return HandlerResult('Pesquisa realizada com sucesso!',
                              data=transacaos,
                              pagination=paginator)
