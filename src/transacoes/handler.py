@@ -175,16 +175,6 @@ class TransacoesHandler():
 
         pass
 
-    def remove_tipo_saida(self, payload):
-        produtos = self.separar_tipos_protutos(payload)
-        transacao = self.create_transacao(payload, total_custo)
-        if len(produtos['produtos_insumo']):
-            result = self.add_saida_inventario(
-                produtos['produtos_insumo'], transacao, 'Insumo')
-        if len(produtos['produtos_ativo']):
-            result = self.add_saida_inventario(
-                produtos['produtos_ativo'], transacao, 'Ativo')
-        return result
 
     def add(self, request):
         payload = json.loads(request.body)
@@ -259,11 +249,28 @@ class TransacoesHandler():
 
         validate(instance=payload, schema=schema)
         # Entrada
-        if payload.get('tipo_transacao') == 1:
+        if payload.get('tipo_transacao') == 2:
             try:
+                produtos = self.separar_tipos_protutos(payload)
+                transacao = self.create_transacao(payload, produtos.get('total_custo'))
+                produtos_insumo = produtos.get('produtos_insumo')
+                insumos_ids = [
+                    insumo.get('id')
+                    for insumo in produtos_insumo
+                ]
+                InventarioInsumo.objects.filter(id__in=insumos_ids).update(existencia_produto=0)
+                produtos_ativo = produtos.get('produtos_ativo')
+                ativos_ids = [
+                    ativo.get('id')
+                    for ativo in produtos_ativo
+                ]
+                InventarioAtivo.objects.filter(id__in=ativos_ids).update(existencia_produto=0)
+                
+                
+                #update transacao com produtos
                 data = self.add_tipo_entrada(payload)
             except Exception as e:
-                return HandlerResult("Erro ao na transação!", error=True, exception=str(e))
+                return HandlerResult("Erro no tipo de transação!", error=True, exception=str(e))
             return HandlerResult("Produtos Adicionados!", self.respose(data))
         else:
             raise 'Tipo de Transação Invalido'
