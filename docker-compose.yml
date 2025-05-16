@@ -11,7 +11,7 @@ services:
       MYSQL_USER: admin
       MYSQL_PASSWORD: sadasdsaW1w497640LOGpU51sd5ad1
     volumes:
-      - ./init:/var/lib/mysq
+      - ./init:/docker-entrypoint-initdb.d
     
 
   # epione-inventory:
