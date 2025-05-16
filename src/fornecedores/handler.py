@@ -31,7 +31,7 @@ class FornecedoresHandler():
         else:
             fornecedor = Fornecedores.objects.all()
         page_number = request.GET.get("page") or 1
-        paginator = Paginator(fornecedor, 1)
+        paginator = Paginator(fornecedor, 10)
         page_obj = paginator.get_page(page_number)
         fornecedor_page = paginator.page(page_number)
         fornecedores = [
